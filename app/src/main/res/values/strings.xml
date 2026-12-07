@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">سررسید</string>
+    <string name="hello">سلام</string>
+    <string name="tagline">هیچ سررسیدی از یادت نمی‌ره.</string>
+    <string name="version_fmt">نسخه‌ی %1$s</string>
+</resources>
