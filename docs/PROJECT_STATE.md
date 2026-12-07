@@ -1,6 +1,6 @@
 ---
-version: 0.1.1
-stage: v0.1.1 - زیرساخت (رفع خطای setup-android)
+version: 0.2.0
+stage: v0.2.0 - هسته
 ---
 
 # وضعیت پروژه‌ی «سررسید»
@@ -8,42 +8,57 @@ stage: v0.1.1 - زیرساخت (رفع خطای setup-android)
 این فایل حافظه‌ی پروژه بین چت‌هاست. در چت تازه اول فقط همین را بخوان، بعد فقط فایل‌های لازم مرحله‌ی بعد را باز کن.
 
 ## نسخه و مرحله‌ی فعلی
-- نسخه: 0.1.1 (versionCode 101). فرمول: MAJOR*10000 + MINOR*100 + PATCH.
-- مرحله: v0.1.0 زیرساخت. ساخته شد: پروژه‌ی Gradle، workflow، امضا، اسکلت «سلام»، راهنما، Changelog.
-- مرحله‌ی بعد: v0.2.0 هسته (Room، مدل‌ها، تقویم شمسی با تست، قالب مبلغ، فونت وزیرمتن، تم‌های پایه).
+- نسخه: 0.2.0 (versionCode 200). فرمول: MAJOR*10000 + MINOR*100 + PATCH.
+- ساخته‌شده: v0.1.0/0.1.1 زیرساخت و CI (روی Actions و گوشی تأیید شد)، v0.2.0 هسته (Room، تقویم جلالی، مبلغ، فونت، پالت).
+- مرحله‌ی بعد: **v0.3.0** صفحه‌ی اصلی و افزودن/ویرایش سررسید با قالب‌های آماده.
+- کاربر: مکالمه فارسی؛ ریپو `https://github.com/mohsen9939060/sarresid.git` (HTTPS با توکن؛ در دستورها همین را بنویس)؛ سیستم Ubuntu؛ فعلاً Secret های امضا گذاشته نشده (عمداً؛ آخر کار) و هر بار اپ را پاک و نصب می‌کند.
 
 ## تصمیم‌های معماری و دلیل
-- **AGP 8.13.2، نه 9.x:** آخرین AGP منتشرشده 9.5 است، ولی 9.x معماری Kotlin و DSL را عوض کرده و بدون IDE خطایابی‌اش سخت است. 8.13.2 شناخته‌شده‌تر است. بعد از v1.0.0 ارتقا بررسی شود.
-- **Gradle با `setup-gradle` و نسخه‌ی pin‌شده (8.14.3)** به‌جای wrapper، چون `gradle-wrapper.jar` باینری است و از چت ساخته نمی‌شود. راهنما دستور ساخت wrapper را دارد.
-- **Compose بدون BOM:** نسخه‌ها مستقیم و تأییدشده از جدول رسمی Android (ui/foundation 1.9.4، material3 1.4.0).
-- **DI دستی (بدون Hilt):** کاهش خطای kapt/KSP و حجم؛ برای اپ کوچک کافی است.
-- **کاملاً آفلاین:** مجوز INTERNET اضافه نشده و `allowBackup=false`.
-- **debug هم با keystore امضا می‌شود (اگر Secret ها باشند)** تا APK های مختلف روی هم نصب شوند. بدون Secret ها، هر ران کلید debug جدید می‌سازد.
-- **جهت RTL اجباری** داخل Compose، مستقل از زبان گوشی.
-- پکیج: `ir.sarresid.app` (debug با پسوند `.debug`).
+- **AGP 8.13.2، نه 9.x:** 9.x معماری Kotlin/DSL را عوض کرده و بدون IDE خطایابی‌اش سخت است. بعد از v1.0.0 ارتقا بررسی شود.
+- **Gradle با `setup-gradle` و نسخه‌ی pin‌شده 8.14.3** (بدون wrapper، چون jar باینری است).
+- **setup-android حذف شد (0.1.1):** روی ران‌رهای فعلی خطای `Failed to find package 'tools'`؛ SDK از قبل نصب است و فقط `sdkmanager --licenses` اجرا می‌شود.
+- **Compose بدون BOM**، نسخه‌ی مستقیم (ui/foundation 1.9.4، material3 1.4.0).
+- **DI دستی (بدون Hilt):** `SarresidApp` دیتابیس و Repository را می‌سازد.
+- **مبلغ:** همیشه به **ریال** و `Long` در دیتابیس؛ نمایش تومان (÷۱۰) یا ریال فقط در `MoneyFormat`.
+- **تاریخ:** در دیتابیس `epochDay` (روز از 1970-01-01) و بدون java.time (minSdk 24). تبدیل جلالی فقط هنگام نمایش.
+- **تقویم جلالی:** قاعده‌ی ۳۳ ساله (الگوریتم jalaali-js). با کتابخانه‌ی نجومی مستقل `convertdate` برای نوروز همه‌ی سال‌های ۱۳۰۰–۱۵۰۲ و ۱۵۰۰ روز تصادفی از ۱۳۰۰–۱۵۰۰ مقایسه شد و یکی بود. بازه‌ی تضمین‌شده: ۱۳۰۰–۱۵۰۰. ۱ فروردین ۱۴۰۵ = 2026-03-21؛ امروز نوشتن: دوشنبه ۱۶ آذر ۱۴۰۵ = 2026-12-07.
+- **Room 2.8.4 + KSP 2.3.3** (نه kapt). `exportSchema=false` تا v0.8.0؛ از اولین انتشار بازار به بعد باید Migration نوشت.
+- **enum های دیتابیس** با نامشان ذخیره می‌شوند؛ نام موجودها را هرگز عوض نکن. `labelFa` برچسب فارسی است (اپ فقط فارسی است، پس در کد مانده).
+- **فونت وزیرمتن 33.0.3** ttf از npm (Regular/Medium/Bold) در `res/font` + مجوز OFL در `docs/licenses`.
+- **پالت‌ها:** `Palette.kt` (نیلی روشن، شب تیره)؛ انتخاب کاربر و ۵ پالت در v0.7.0. فعلاً از تم سیستم پیروی می‌کند.
+- **کاملاً آفلاین:** مجوز INTERNET نیست؛ `allowBackup=false`.
+- **جهت RTL** داخل Compose اجباری است.
+- پکیج: `ir.sarresid.app` (debug با پسوند `.debug`). debug هم اگر Secret ها باشند با همان keystore امضا می‌شود.
+- **صفحه‌ی موقت:** `MainActivity.kt` ← `CoreCheckScreen`؛ در v0.3.0 با صفحه‌ی واقعی جایگزین می‌شود.
 
 ## فایل‌های مهم
 | فایل | کار |
 |---|---|
 | `gradle.properties` | تنها منبع نسخه (APP_VERSION_NAME / CODE) |
 | `gradle/libs.versions.toml` | نسخه‌ی همه‌ی وابستگی‌ها |
-| `app/build.gradle.kts` | تنظیم اپ، امضا، R8 |
+| `app/build.gradle.kts` | تنظیم اپ، امضا، R8، Room/KSP |
 | `.github/workflows/build.yml` | verify، debug، release |
-| `scripts/check_version.py` | بررسی هم‌نسخه بودن |
-| `scripts/setup_keystore.sh` | بازسازی keystore از Secret |
-| `docs/Manual.html` | راهنمای کامل داخل پروژه |
+| `scripts/check_version.py` | بررسی هم‌نسخه بودن (gradle.properties، Manual، CHANGELOG، این فایل) |
+| `app/.../core/` | GregorianMath، JalaliCalendar، PersianDigits، MoneyFormat، Clock (بدون Android) |
+| `app/.../data/` | Enums، DueEntity، DueDao، AppDatabase، DueRepository |
+| `app/.../ui/theme/` | Theme، Palette، Type |
+| `app/src/test/.../core/` | ۱۸ تست واحد (تقویم، مبلغ، ارقام، ساعت) |
+| `docs/Manual.html` | راهنمای کامل داخل پروژه (با `tools/build_manual` در چت ساخته می‌شود) |
 
 ## وابستگی‌ها (نسخه‌ی دقیق)
-AGP 8.13.2 · Gradle 8.14.3 · Kotlin 2.2.21 (+ پلاگین compose) · compileSdk 36 · targetSdk 35 · minSdk 24 · JDK 17 (Temurin)
-androidx.compose.ui/foundation 1.9.4 · material3 1.4.0 · activity-compose 1.10.1 · core-ktx 1.15.0 · junit 4.13.2
+AGP 8.13.2 · Gradle 8.14.3 · Kotlin 2.2.21 (+ پلاگین compose) · KSP 2.3.3 · compileSdk 36 · targetSdk 35 · minSdk 24 · JDK 17 (Temurin)
+androidx.compose.ui/foundation 1.9.4 · material3 1.4.0 · activity-compose 1.10.1 · core-ktx 1.15.0 · room 2.8.4 · junit 4.13.2
 اکشن‌ها: checkout@v4، setup-java@v4، gradle/actions/setup-gradle@v4، upload-artifact@v4، softprops/action-gh-release@v2
 
-## مشکل‌های شناخته‌شده
-- **رفع‌شده در 0.1.1:** `android-actions/setup-android@v3` روی ران‌ر خطای `Failed to find package 'tools'` می‌داد. حذف شد؛ SDK روی ران‌ر از قبل هست و فقط مجوزها پذیرفته می‌شوند.
-- ریپوی کاربر: `https://github.com/mohsen9939060/sarresid.git` (با HTTPS و توکن؛ در همه‌ی دستورها همین را بنویس).
-- بیلد در محیط توسعه‌ی چت اجرا نشده (دسترسی به Maven ندارد)؛ اولین بیلد واقعی روی Actions انجام می‌شود.
-- نسخه‌های Kotlin 2.2.21 و major اکشن‌ها از منبع رسمی تأیید نشده‌اند؛ اگر Actions ایراد گرفت لاگ را بفرست.
-- فونت وزیرمتن هنوز داخل اپ نیست (Android به ttf نیاز دارد، نه woff2) و در v0.2.0 اضافه می‌شود.
+## نحوه‌ی کار در چت (برای چت بعدی)
+- چت ابزار کد دارد و می‌تواند **کامپایلر Kotlin 2.2.21 را از GitHub Releases دانلود کند** (`kotlin-compiler-2.2.21.zip`) و منطق خالص (`core/`) و تست‌هایش را با stub ی JUnit محلی اجرا کند. Maven/Google مخزن در دسترس نیست، پس Compose/Room/Gradle فقط روی Actions کامپایل می‌شوند.
+- کامپایل با kotlinc اول بار ۱ تا ۲ دقیقه طول می‌کشد؛ در پس‌زمینه با `timeout` اجرا شود.
+- راهنما با اسکریپت پایتون از الگوی کاربر (`Manual.html` آپلودشده) ساخته می‌شود: رنگ تأکید hsl(252,…)، کلید localStorage `sarresid-manual-v1`، متای `app-version`. در چت تازه اگر الگو دوباره آپلود نشد، `docs/Manual.html` همین پروژه را مستقیم ویرایش کن (فونت base64 داخلش است؛ هنگام خواندن، base64 را حذف کن).
 
-## کارهای مرحله‌ی بعد (v0.2.0)
-Room + مدل‌ها، تقویم جلالی با تست واحد، قالب مبلغ (تومان/ریال)، فونت، تم‌های پایه.
+## مشکل‌های شناخته‌شده
+- Room/Compose این نسخه (v0.2.0) هنوز روی Actions کامپایل نشده؛ اولین بیلد واقعی خطای احتمالی را نشان می‌دهد (به‌خصوص KSP 2.3.3 با AGP 8.13.2 و Kotlin 2.2.21).
+- تستی برای Room (instrumented) نیست؛ نیاز به شبیه‌ساز دارد. با صفحه‌ی «بررسی هسته» دستی تست می‌شود.
+- تعطیلات رسمی در تقویم نیست (بعداً با جدول ثابت).
+
+## کارهای مرحله‌ی بعد (v0.3.0)
+صفحه‌ی اصلی (لیست سررسیدها: امروز، این هفته، عقب‌افتاده)، افزودن/ویرایش سررسید با قالب‌ها (چک، قسط، اجاره، شارژ، قبض، بیمه، اشتراک)، انتخاب‌گر تاریخ جلالی، ورودی مبلغ با `MoneyFormat.parseToRial`، علامت‌گذاری پرداخت‌شده، ViewModel + StateFlow (بدون Hilt).
