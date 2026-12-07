@@ -1,6 +1,6 @@
 ---
-version: 0.1.0
-stage: v0.1.0 - زیرساخت
+version: 0.1.1
+stage: v0.1.1 - زیرساخت (رفع خطای setup-android)
 ---
 
 # وضعیت پروژه‌ی «سررسید»
@@ -8,7 +8,7 @@ stage: v0.1.0 - زیرساخت
 این فایل حافظه‌ی پروژه بین چت‌هاست. در چت تازه اول فقط همین را بخوان، بعد فقط فایل‌های لازم مرحله‌ی بعد را باز کن.
 
 ## نسخه و مرحله‌ی فعلی
-- نسخه: 0.1.0 (versionCode 100). فرمول: MAJOR*10000 + MINOR*100 + PATCH.
+- نسخه: 0.1.1 (versionCode 101). فرمول: MAJOR*10000 + MINOR*100 + PATCH.
 - مرحله: v0.1.0 زیرساخت. ساخته شد: پروژه‌ی Gradle، workflow، امضا، اسکلت «سلام»، راهنما، Changelog.
 - مرحله‌ی بعد: v0.2.0 هسته (Room، مدل‌ها، تقویم شمسی با تست، قالب مبلغ، فونت وزیرمتن، تم‌های پایه).
 
@@ -36,9 +36,11 @@ stage: v0.1.0 - زیرساخت
 ## وابستگی‌ها (نسخه‌ی دقیق)
 AGP 8.13.2 · Gradle 8.14.3 · Kotlin 2.2.21 (+ پلاگین compose) · compileSdk 36 · targetSdk 35 · minSdk 24 · JDK 17 (Temurin)
 androidx.compose.ui/foundation 1.9.4 · material3 1.4.0 · activity-compose 1.10.1 · core-ktx 1.15.0 · junit 4.13.2
-اکشن‌ها: checkout@v4، setup-java@v4، android-actions/setup-android@v3، gradle/actions/setup-gradle@v4، upload-artifact@v4، softprops/action-gh-release@v2
+اکشن‌ها: checkout@v4، setup-java@v4، gradle/actions/setup-gradle@v4، upload-artifact@v4، softprops/action-gh-release@v2
 
 ## مشکل‌های شناخته‌شده
+- **رفع‌شده در 0.1.1:** `android-actions/setup-android@v3` روی ران‌ر خطای `Failed to find package 'tools'` می‌داد. حذف شد؛ SDK روی ران‌ر از قبل هست و فقط مجوزها پذیرفته می‌شوند.
+- ریپوی کاربر: `https://github.com/mohsen9939060/sarresid.git` (با HTTPS و توکن؛ در همه‌ی دستورها همین را بنویس).
 - بیلد در محیط توسعه‌ی چت اجرا نشده (دسترسی به Maven ندارد)؛ اولین بیلد واقعی روی Actions انجام می‌شود.
 - نسخه‌های Kotlin 2.2.21 و major اکشن‌ها از منبع رسمی تأیید نشده‌اند؛ اگر Actions ایراد گرفت لاگ را بفرست.
 - فونت وزیرمتن هنوز داخل اپ نیست (Android به ttf نیاز دارد، نه woff2) و در v0.2.0 اضافه می‌شود.
