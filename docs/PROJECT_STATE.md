@@ -1,6 +1,6 @@
 ---
-version: 0.2.1
-stage: v0.2.1 - هسته (رفع پلاگین تکراری KSP)
+version: 0.2.2
+stage: v0.2.2 - هسته (رفع فایل تکراری Palette)
 ---
 
 # وضعیت پروژه‌ی «سررسید»
@@ -8,7 +8,7 @@ stage: v0.2.1 - هسته (رفع پلاگین تکراری KSP)
 این فایل حافظه‌ی پروژه بین چت‌هاست. در چت تازه اول فقط همین را بخوان، بعد فقط فایل‌های لازم مرحله‌ی بعد را باز کن.
 
 ## نسخه و مرحله‌ی فعلی
-- نسخه: 0.2.1 (versionCode 201). فرمول: MAJOR*10000 + MINOR*100 + PATCH.
+- نسخه: 0.2.2 (versionCode 202). فرمول: MAJOR*10000 + MINOR*100 + PATCH.
 - ساخته‌شده: v0.1.0/0.1.1 زیرساخت و CI (روی Actions و گوشی تأیید شد)، v0.2.0 هسته (Room، تقویم جلالی، مبلغ، فونت، پالت).
 - مرحله‌ی بعد: **v0.3.0** صفحه‌ی اصلی و افزودن/ویرایش سررسید با قالب‌های آماده.
 - کاربر: مکالمه فارسی؛ ریپو `https://github.com/mohsen9939060/sarresid.git` (HTTPS با توکن؛ در دستورها همین را بنویس)؛ سیستم Ubuntu؛ فعلاً Secret های امضا گذاشته نشده (عمداً؛ آخر کار) و هر بار اپ را پاک و نصب می‌کند.
@@ -25,7 +25,7 @@ stage: v0.2.1 - هسته (رفع پلاگین تکراری KSP)
 - **Room 2.8.4 + KSP 2.3.3** (نه kapt). `exportSchema=false` تا v0.8.0؛ از اولین انتشار بازار به بعد باید Migration نوشت.
 - **enum های دیتابیس** با نامشان ذخیره می‌شوند؛ نام موجودها را هرگز عوض نکن. `labelFa` برچسب فارسی است (اپ فقط فارسی است، پس در کد مانده).
 - **فونت وزیرمتن 33.0.3** ttf از npm (Regular/Medium/Bold) در `res/font` + مجوز OFL در `docs/licenses`.
-- **پالت‌ها:** `Palette.kt` (نیلی روشن، شب تیره)؛ انتخاب کاربر و ۵ پالت در v0.7.0. فعلاً از تم سیستم پیروی می‌کند.
+- **پالت‌ها:** `Palettes.kt` (نیلی روشن، شب تیره)؛ انتخاب کاربر و ۵ پالت در v0.7.0. فعلاً از تم سیستم پیروی می‌کند.
 - **کاملاً آفلاین:** مجوز INTERNET نیست؛ `allowBackup=false`.
 - **جهت RTL** داخل Compose اجباری است.
 - پکیج: `ir.sarresid.app` (debug با پسوند `.debug`). debug هم اگر Secret ها باشند با همان keystore امضا می‌شود.
@@ -41,7 +41,7 @@ stage: v0.2.1 - هسته (رفع پلاگین تکراری KSP)
 | `scripts/check_version.py` | بررسی هم‌نسخه بودن (gradle.properties، Manual، CHANGELOG، این فایل) |
 | `app/.../core/` | GregorianMath، JalaliCalendar، PersianDigits، MoneyFormat، Clock (بدون Android) |
 | `app/.../data/` | Enums، DueEntity، DueDao، AppDatabase، DueRepository |
-| `app/.../ui/theme/` | Theme، Palette، Type |
+| `app/.../ui/theme/` | Theme، Palettes، Type |
 | `app/src/test/.../core/` | ۱۸ تست واحد (تقویم، مبلغ، ارقام، ساعت) |
 | `docs/Manual.html` | راهنمای کامل داخل پروژه (با `tools/build_manual` در چت ساخته می‌شود) |
 
@@ -56,6 +56,7 @@ androidx.compose.ui/foundation 1.9.4 · material3 1.4.0 · activity-compose 1.10
 - راهنما با اسکریپت پایتون از الگوی کاربر (`Manual.html` آپلودشده) ساخته می‌شود: رنگ تأکید hsl(252,…)، کلید localStorage `sarresid-manual-v1`، متای `app-version`. در چت تازه اگر الگو دوباره آپلود نشد، `docs/Manual.html` همین پروژه را مستقیم ویرایش کن (فونت base64 داخلش است؛ هنگام خواندن، base64 را حذف کن).
 
 ## مشکل‌های شناخته‌شده
+- **رفع‌شده در 0.2.2:** فایل تکراری `Palette.kt` در کنار `Palettes.kt` (Redeclaration). `check_version.py` حالا تعریف تکراری نوع را می‌گیرد. KSP/Room و منابع در بیلد قبلی بدون خطا اجرا شدند.
 - **رفع‌شده در 0.2.1:** خط `alias(libs.plugins.ksp) apply false` در `build.gradle.kts` ریشه تکراری بود (خطای Gradle: already requested). `check_version.py` حالا چنین تکراری را می‌گیرد.
 - درس: بعد از هر ویرایش اسکریپت Gradle با ابزار، فایل کامل را بخوان و تکرار را بررسی کن؛ بیلد در چت اجرا نمی‌شود.
 - Room/Compose این نسخه (v0.2.0) هنوز روی Actions کامپایل نشده؛ اولین بیلد واقعی خطای احتمالی را نشان می‌دهد (به‌خصوص KSP 2.3.3 با AGP 8.13.2 و Kotlin 2.2.21).

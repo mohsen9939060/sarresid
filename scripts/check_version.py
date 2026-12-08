@@ -81,6 +81,22 @@ def main():
                 else:
                     seen[key] = no
 
+
+    # تعریف تکراری class/object/interface در یک پکیج (خطای Redeclaration را همین‌جا می‌گیریم)
+    decls = {}
+    pat = re.compile(r"^(?:(?:public|internal|data|enum|sealed|abstract|open|annotation)\s+)*(?:class|interface|object)\s+([A-Za-z_][A-Za-z0-9_]*)", re.M)
+    for kt in sorted((ROOT / "app" / "src").rglob("*.kt")):
+        text = kt.read_text(encoding="utf-8")
+        mp = re.search(r"^package\s+(\S+)", text, re.M)
+        pkg = mp.group(1) if mp else ""
+        scope = "test" if "/test/" in kt.as_posix() else "main"
+        for md in pat.finditer(text):
+            key = (scope, pkg, md.group(1))
+            if key in decls:
+                errors.append(f"{md.group(1)} در دو فایل تعریف شده: {decls[key]} و {kt.relative_to(ROOT).as_posix()}")
+            else:
+                decls[key] = kt.relative_to(ROOT).as_posix()
+
     if args.tag:
         if args.tag != f"v{name}":
             errors.append(f"tag «{args.tag}» با نسخه‌ی پروژه (v{name}) یکی نیست.")
