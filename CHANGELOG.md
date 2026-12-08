@@ -2,6 +2,12 @@
 
 قالب بر اساس Semantic Versioning است. جدیدترین نسخه همیشه بالا می‌آید.
 
+## [0.2.1] - 2026-12-08
+
+### رفع شد
+- ساخت در ۱۲ ثانیه با خطای `Plugin with id 'com.google.devtools.ksp' was already requested at line 2` شکست می‌خورد: خط پلاگین KSP در `build.gradle.kts` ریشه دو بار نوشته شده بود. یکی حذف شد.
+- `scripts/check_version.py` حالا پلاگین تکراری در اسکریپت‌های Gradle را هم در کار `verify` (چند ثانیه‌ای) می‌گیرد.
+
 ## [0.2.0] - 2026-12-07
 
 ### اضافه شد

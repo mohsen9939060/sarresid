@@ -65,6 +65,22 @@ def main():
         if not mv or mv.group(1) != name:
             errors.append(f"version در PROJECT_STATE.md «{mv.group(1) if mv else 'نیست'}» است، باید {name} باشد.")
 
+
+    # پلاگین تکراری در اسکریپت‌های Gradle (خطای «already requested» را همین‌جا و در چند ثانیه می‌گیریم)
+    for rel in ("build.gradle.kts", "app/build.gradle.kts"):
+        txt = read(rel)
+        if txt is None:
+            continue
+        seen = {}
+        for no, line in enumerate(txt.splitlines(), 1):
+            m2 = re.match(r"\s*alias\(([^)]+)\)", line)
+            if m2:
+                key = m2.group(1).strip()
+                if key in seen:
+                    errors.append(f"{rel}: پلاگین {key} در خط {seen[key]} و {no} دو بار آمده است.")
+                else:
+                    seen[key] = no
+
     if args.tag:
         if args.tag != f"v{name}":
             errors.append(f"tag «{args.tag}» با نسخه‌ی پروژه (v{name}) یکی نیست.")
