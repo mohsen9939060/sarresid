@@ -1,6 +1,6 @@
 ---
-version: 0.2.2
-stage: v0.2.2 - هسته (رفع فایل تکراری Palette)
+version: 0.3.0
+stage: v0.3.0 - صفحه‌ی اصلی و فرم افزودن/ویرایش
 ---
 
 # وضعیت پروژه‌ی «سررسید»
@@ -8,9 +8,9 @@ stage: v0.2.2 - هسته (رفع فایل تکراری Palette)
 این فایل حافظه‌ی پروژه بین چت‌هاست. در چت تازه اول فقط همین را بخوان، بعد فقط فایل‌های لازم مرحله‌ی بعد را باز کن.
 
 ## نسخه و مرحله‌ی فعلی
-- نسخه: 0.2.2 (versionCode 202). فرمول: MAJOR*10000 + MINOR*100 + PATCH.
-- ساخته‌شده: v0.1.0/0.1.1 زیرساخت و CI (روی Actions و گوشی تأیید شد)، v0.2.0 هسته (Room، تقویم جلالی، مبلغ، فونت، پالت).
-- مرحله‌ی بعد: **v0.3.0** صفحه‌ی اصلی و افزودن/ویرایش سررسید با قالب‌های آماده.
+- نسخه: 0.3.0 (versionCode 300). فرمول: MAJOR*10000 + MINOR*100 + PATCH.
+- ساخته‌شده: v0.1.x زیرساخت و CI (روی Actions و گوشی تأیید شد)، v0.2.x هسته (Room، تقویم جلالی، مبلغ، فونت، پالت)، **v0.3.0 صفحه‌ی اصلی و فرم** (کد Compose آن هنوز روی Actions امتحان نشده؛ منطقش با ۴۴ تست روی چت اجرا شده).
+- مرحله‌ی بعد: **v0.4.0** تقویم شمسی ماهانه و جزئیات روز (دیالوگ انتخاب تاریخ `JalaliDatePickerDialog` پایه‌ی آن است).
 - کاربر: مکالمه فارسی؛ ریپو `https://github.com/mohsen9939060/sarresid.git` (HTTPS با توکن؛ در دستورها همین را بنویس)؛ سیستم Ubuntu؛ فعلاً Secret های امضا گذاشته نشده (عمداً؛ آخر کار) و هر بار اپ را پاک و نصب می‌کند.
 
 ## تصمیم‌های معماری و دلیل
@@ -29,7 +29,12 @@ stage: v0.2.2 - هسته (رفع فایل تکراری Palette)
 - **کاملاً آفلاین:** مجوز INTERNET نیست؛ `allowBackup=false`.
 - **جهت RTL** داخل Compose اجباری است.
 - پکیج: `ir.sarresid.app` (debug با پسوند `.debug`). debug هم اگر Secret ها باشند با همان keystore امضا می‌شود.
-- **صفحه‌ی موقت:** `MainActivity.kt` ← `CoreCheckScreen`؛ در v0.3.0 با صفحه‌ی واقعی جایگزین می‌شود.
+- **UI بدون Navigation library:** `AppRoot` با `Crossfade` بین `HomeScreen` و `DueFormScreen` عوض می‌کند؛ وجود فرم = `DueViewModel.form != null`. فرم در ViewModel می‌ماند (با چرخش صفحه نمی‌پرد، با kill پردازش می‌پرد). `BackHandler` فرم را می‌بندد.
+- **ویجت‌های پایدار:** عمداً `FilterChip/AssistChip/TopAppBar/FlowRow/Card(onClick)` استفاده نشده (آزمایشی یا نامطمئن)؛ `ChoiceChip` و `ClickableCard` خودمان با `clickable` ساخته شده‌اند. آیکن Material نیست (متن ▶ ◀ + −).
+- **جمع‌ها:** فقط `PAY` فعال؛ هفته = امروز تا ۶ روز بعد؛ ماه = ماه جلالی؛ فوریت: <0 عقب‌افتاده، 0 امروز، ≤3 SOON، ≤7 هفته، بقیه بعداً.
+- **پرداخت شد:** قسط +۱ و ماه بعد (آخرین قسط → PAID)؛ تکراری → نوبت بعد؛ بدون تکرار → PAID. تکرار ماهانه روز ماه را فقط clamp می‌کند (۳۱ شهریور → ۳۰ مهر و می‌ماند ۳۰).
+- **فیلد remindDaysBefore** ذخیره می‌شود ولی هنوز هشداری نیست (v0.5.0).
+- **تنظیمات:** `SettingsStore` (SharedPreferences) فقط واحد تومان/ریال را نگه می‌دارد.
 
 ## فایل‌های مهم
 | فایل | کار |
@@ -39,10 +44,11 @@ stage: v0.2.2 - هسته (رفع فایل تکراری Palette)
 | `app/build.gradle.kts` | تنظیم اپ، امضا، R8، Room/KSP |
 | `.github/workflows/build.yml` | verify، debug، release |
 | `scripts/check_version.py` | بررسی هم‌نسخه بودن (gradle.properties، Manual، CHANGELOG، این فایل) |
-| `app/.../core/` | GregorianMath، JalaliCalendar، PersianDigits، MoneyFormat، Clock (بدون Android) |
+| `app/.../core/` | GregorianMath، JalaliCalendar، PersianDigits، MoneyFormat، Clock، DueTiming، DueLogic، DueSummary، DueTemplates، DueForm (بدون Android) |
+| `app/.../ui/` | AppRoot، DueViewModel، home/HomeScreen، form/DueFormScreen، components/ (ChoiceChip، ClickableCard، JalaliDatePickerDialog) |
 | `app/.../data/` | Enums، DueEntity، DueDao، AppDatabase، DueRepository |
-| `app/.../ui/theme/` | Theme، Palettes، Type |
-| `app/src/test/.../core/` | ۱۸ تست واحد (تقویم، مبلغ، ارقام، ساعت) |
+| `app/.../ui/theme/` | Theme، Palettes، Type، UrgencyColors |
+| `app/src/test/.../core/` | ۴۴ تست واحد (تقویم، مبلغ، ارقام، ساعت، فوریت، جمع‌ها، پرداخت شد، فرم، قالب‌ها) |
 | `docs/Manual.html` | راهنمای کامل داخل پروژه (با `tools/build_manual` در چت ساخته می‌شود) |
 
 ## وابستگی‌ها (نسخه‌ی دقیق)
@@ -56,6 +62,8 @@ androidx.compose.ui/foundation 1.9.4 · material3 1.4.0 · activity-compose 1.10
 - راهنما با اسکریپت پایتون از الگوی کاربر (`Manual.html` آپلودشده) ساخته می‌شود: رنگ تأکید hsl(252,…)، کلید localStorage `sarresid-manual-v1`، متای `app-version`. در چت تازه اگر الگو دوباره آپلود نشد، `docs/Manual.html` همین پروژه را مستقیم ویرایش کن (فونت base64 داخلش است؛ هنگام خواندن، base64 را حذف کن).
 
 ## مشکل‌های شناخته‌شده
+- **v0.3.0 هنوز روی Actions امتحان نشده.** کد Compose/ViewModel در چت کامپایل نمی‌شود. بررسی‌گر ایمپورت دستی (اسکریپت داخل چت) چیزی کم ندید، ولی خطای کامپایل محتمل است؛ لاگ را بخواه.
+- ریسک‌های شناخته‌شده: `viewModelScope`/`ViewModel` از وابستگی انتقالی `activity-compose` می‌آیند (اگر `Unresolved reference viewModelScope` آمد، `androidx.lifecycle:lifecycle-viewmodel-ktx` اضافه شود)؛ `ExtendedFloatingActionButton(onClick){}` و `supportingText = if (...) {{...}} else null` اگر خطا دادند اصلاح شود.
 - **رفع‌شده در 0.2.2:** فایل تکراری `Palette.kt` در کنار `Palettes.kt` (Redeclaration). `check_version.py` حالا تعریف تکراری نوع را می‌گیرد. KSP/Room و منابع در بیلد قبلی بدون خطا اجرا شدند.
 - **رفع‌شده در 0.2.1:** خط `alias(libs.plugins.ksp) apply false` در `build.gradle.kts` ریشه تکراری بود (خطای Gradle: already requested). `check_version.py` حالا چنین تکراری را می‌گیرد.
 - درس: بعد از هر ویرایش اسکریپت Gradle با ابزار، فایل کامل را بخوان و تکرار را بررسی کن؛ بیلد در چت اجرا نمی‌شود.
