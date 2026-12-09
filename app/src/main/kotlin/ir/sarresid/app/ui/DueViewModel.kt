@@ -47,8 +47,9 @@ class DueViewModel(
         _unit.value = unit
     }
 
-    fun openNewForm() {
-        _form.value = DueFormLogic.newForm(Clock.todayEpochDay(), _unit.value)
+    /** فرم تازه؛ اگر [dueEpochDay] داده شود (مثلاً روز انتخاب‌شده در تقویم) تاریخ از همان شروع می‌شود. */
+    fun openNewForm(dueEpochDay: Long? = null) {
+        _form.value = DueFormLogic.newForm(dueEpochDay ?: Clock.todayEpochDay(), _unit.value)
     }
 
     fun openEditForm(due: DueEntity) {

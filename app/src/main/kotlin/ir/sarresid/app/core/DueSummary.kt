@@ -15,7 +15,10 @@ data class DueTotals(
 
 object DueSummary {
 
-    /** هفته یعنی از امروز تا شش روز بعد (هفت روز). ماه، ماه جلالیِ امروز و ماه بعد است. */
+    /**
+     * هفته یعنی از امروز تا شش روز بعد (هفت روز). ماه، ماه جلالیِ امروز و ماه بعد است.
+     * نوبت‌های پیش‌بینی‌شده‌ی تکراری‌ها و اقساط هم شمرده می‌شوند؛ «عقب‌افتاده» فقط نوبت ثبت‌شده است.
+     */
     fun totals(dues: List<DueEntity>, todayEpochDay: Long): DueTotals {
         val payable = dues.filter { it.status == DueStatus.ACTIVE && it.direction == Direction.PAY }
 
@@ -31,14 +34,14 @@ object DueSummary {
         var overdueSum = 0L
         var overdueCount = 0
         for (due in payable) {
-            val day = due.dueEpochDay
-            if (day < todayEpochDay) {
+            if (due.dueEpochDay < todayEpochDay) {
                 overdueSum += due.amountRial
                 overdueCount += 1
             }
-            if (day in week) weekSum += due.amountRial
-            if (day in thisMonth) monthSum += due.amountRial
-            if (day in nextMonth) nextSum += due.amountRial
+            // نوبت‌های پیش‌بینی‌شده‌ی بعدی (تکراری‌ها و اقساط) هم در جمع هفته و ماه می‌آیند.
+            weekSum += due.amountRial * DueOccurrences.inRange(due, week.first, week.last).size
+            monthSum += due.amountRial * DueOccurrences.inRange(due, thisMonth.first, thisMonth.last).size
+            nextSum += due.amountRial * DueOccurrences.inRange(due, nextMonth.first, nextMonth.last).size
         }
         return DueTotals(weekSum, monthSum, nextSum, overdueSum, overdueCount)
     }

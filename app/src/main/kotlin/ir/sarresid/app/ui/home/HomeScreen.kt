@@ -14,18 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,105 +48,72 @@ fun HomeScreen(
     dues: List<DueEntity>?,
     unit: MoneyUnit,
     todayEpochDay: Long,
-    onAdd: () -> Unit,
+    contentPadding: PaddingValues,
     onEdit: (DueEntity) -> Unit,
-    onMarkPaid: (DueEntity) -> Unit,
+    onRequestPay: (DueEntity) -> Unit,
     onUnitChange: (MoneyUnit) -> Unit
 ) {
     val dueList = dues.orEmpty()
     val totals = remember(dues, todayEpochDay) { DueSummary.totals(dueList, todayEpochDay) }
     val groups = remember(dues, todayEpochDay) { DueSummary.groupByUrgency(dueList, todayEpochDay) }
-    var payTarget by remember { mutableStateOf<DueEntity?>(null) }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        floatingActionButton = {
-            ExtendedFloatingActionButton(onClick = onAdd) {
-                Text(text = "+ افزودن سررسید", style = MaterialTheme.typography.labelLarge)
-            }
+    if (dues == null) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
         }
-    ) { inner ->
-        if (dues == null) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(inner),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = inner.calculateTopPadding() + 12.dp,
-                    bottom = inner.calculateBottomPadding() + 96.dp
-                ),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                item(key = "header") {
-                    Header(todayEpochDay = todayEpochDay, unit = unit, onUnitChange = onUnitChange)
-                }
-                item(key = "summary") {
-                    SummaryBlock(totals = totals, unit = unit)
-                }
-                if (dueList.isEmpty()) {
-                    item(key = "empty") { EmptyState() }
-                } else {
-                    for ((urgency, list) in groups) {
-                        item(key = "h_" + urgency.name) {
-                            val style = urgencyStyle(urgency)
-                            Text(
-                                text = urgency.labelFa + " · " + PersianDigits.toPersian(list.size.toString()),
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = if (urgency == Urgency.LATER) {
-                                    MaterialTheme.colorScheme.onBackground
-                                } else {
-                                    style.content
-                                },
-                                modifier = Modifier.padding(top = 8.dp)
-                            )
-                        }
-                        items(list, key = { it.id }) { due ->
-                            DueCard(
-                                due = due,
-                                unit = unit,
-                                todayEpochDay = todayEpochDay,
-                                onClick = { onEdit(due) },
-                                onMarkPaid = { payTarget = due }
-                            )
-                        }
-                    }
-                }
-            }
-        }
+        return
     }
 
-    val target = payTarget
-    if (target != null) {
-        val receive = target.direction == Direction.RECEIVE
-        AlertDialog(
-            onDismissRequest = { payTarget = null },
-            title = { Text(if (receive) "ثبت دریافت" else "ثبت پرداخت") },
-            text = {
-                Text(
-                    "«" + target.title + "» " + (if (receive) "دریافت شد؟" else "پرداخت شد؟") +
-                        if (target.type == DueType.INSTALLMENT) "\nقسط بعدی خودکار برای ماه بعد ثبت می‌شود." else ""
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    onMarkPaid(target)
-                    payTarget = null
-                }) { Text("بله") }
-            },
-            dismissButton = {
-                TextButton(onClick = { payTarget = null }) { Text("نه") }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            end = 16.dp,
+            top = contentPadding.calculateTopPadding() + 12.dp,
+            bottom = contentPadding.calculateBottomPadding() + 96.dp
+        ),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item(key = "header") {
+            Header(todayEpochDay = todayEpochDay, unit = unit, onUnitChange = onUnitChange)
+        }
+        item(key = "summary") {
+            SummaryBlock(totals = totals, unit = unit)
+        }
+        if (dueList.isEmpty()) {
+            item(key = "empty") { EmptyState() }
+        } else {
+            for ((urgency, list) in groups) {
+                item(key = "h_" + urgency.name) {
+                    val style = urgencyStyle(urgency)
+                    Text(
+                        text = urgency.labelFa + " · " + PersianDigits.toPersian(list.size.toString()),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = if (urgency == Urgency.LATER) {
+                            MaterialTheme.colorScheme.onBackground
+                        } else {
+                            style.content
+                        },
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
+                }
+                items(list, key = { it.id }) { due ->
+                    DueCard(
+                        due = due,
+                        unit = unit,
+                        todayEpochDay = todayEpochDay,
+                        onClick = { onEdit(due) },
+                        onMarkPaid = { onRequestPay(due) }
+                    )
+                }
             }
-        )
+        }
     }
 }
 

@@ -1,6 +1,6 @@
 ---
-version: 0.3.0
-stage: v0.3.0 - صفحه‌ی اصلی و فرم افزودن/ویرایش
+version: 0.4.0
+stage: v0.4.0 - تقویم ماهانه و جزئیات روز
 ---
 
 # وضعیت پروژه‌ی «سررسید»
@@ -8,9 +8,9 @@ stage: v0.3.0 - صفحه‌ی اصلی و فرم افزودن/ویرایش
 این فایل حافظه‌ی پروژه بین چت‌هاست. در چت تازه اول فقط همین را بخوان، بعد فقط فایل‌های لازم مرحله‌ی بعد را باز کن.
 
 ## نسخه و مرحله‌ی فعلی
-- نسخه: 0.3.0 (versionCode 300). فرمول: MAJOR*10000 + MINOR*100 + PATCH.
-- ساخته‌شده: v0.1.x زیرساخت و CI (روی Actions و گوشی تأیید شد)، v0.2.x هسته (Room، تقویم جلالی، مبلغ، فونت، پالت)، **v0.3.0 صفحه‌ی اصلی و فرم** (کد Compose آن هنوز روی Actions امتحان نشده؛ منطقش با ۴۴ تست روی چت اجرا شده).
-- مرحله‌ی بعد: **v0.4.0** تقویم شمسی ماهانه و جزئیات روز (دیالوگ انتخاب تاریخ `JalaliDatePickerDialog` پایه‌ی آن است).
+- نسخه: 0.4.0 (versionCode 400). فرمول: MAJOR*10000 + MINOR*100 + PATCH.
+- ساخته‌شده: v0.1.x زیرساخت و CI (روی Actions و گوشی تأیید شد)، v0.2.x هسته (Room، تقویم جلالی، مبلغ، فونت، پالت)، v0.3.0 صفحه‌ی اصلی و فرم، **v0.4.0 تقویم ماهانه و جزئیات روز** (کد Compose v0.3.0 و v0.4.0 هنوز روی Actions گزارش نشده؛ منطقشان با ۵۸ تست روی چت اجرا شده).
+- مرحله‌ی بعد: **v0.5.0 و v0.5.1** هشدارها: الف) WorkManager و AlarmManager، بازسازی بعد از ریبوت. ب) دکمه‌های نوتیفیکیشن، مجوزهای Android 13 تا 15، راهنمای باتری. فیلد `remindDaysBefore` از قبل ذخیره می‌شود.
 - کاربر: مکالمه فارسی؛ ریپو `https://github.com/mohsen9939060/sarresid.git` (HTTPS با توکن؛ در دستورها همین را بنویس)؛ سیستم Ubuntu؛ فعلاً Secret های امضا گذاشته نشده (عمداً؛ آخر کار) و هر بار اپ را پاک و نصب می‌کند.
 
 ## تصمیم‌های معماری و دلیل
@@ -33,6 +33,8 @@ stage: v0.3.0 - صفحه‌ی اصلی و فرم افزودن/ویرایش
 - **ویجت‌های پایدار:** عمداً `FilterChip/AssistChip/TopAppBar/FlowRow/Card(onClick)` استفاده نشده (آزمایشی یا نامطمئن)؛ `ChoiceChip` و `ClickableCard` خودمان با `clickable` ساخته شده‌اند. آیکن Material نیست (متن ▶ ◀ + −).
 - **جمع‌ها:** فقط `PAY` فعال؛ هفته = امروز تا ۶ روز بعد؛ ماه = ماه جلالی؛ فوریت: <0 عقب‌افتاده، 0 امروز، ≤3 SOON، ≤7 هفته، بقیه بعداً.
 - **پرداخت شد:** قسط +۱ و ماه بعد (آخرین قسط → PAID)؛ تکراری → نوبت بعد؛ بدون تکرار → PAID. تکرار ماهانه روز ماه را فقط clamp می‌کند (۳۱ شهریور → ۳۰ مهر و می‌ماند ۳۰).
+- **نوبت‌های پیش‌بینی‌شده:** فقط نوبت فعلی در دیتابیس است؛ `DueOccurrences.inRange` نوبت‌های بعدی را (تا ۴۰۰ گام) از قاعده‌ی تکرار می‌سازد (قسط: به‌اندازه‌ی باقی‌مانده، ماه‌به‌ماه). تقویم و جمع‌های هفته/ماه هر دو از آن می‌خوانند؛ «عقب‌افتاده» فقط نوبت ثبت‌شده.
+- **تب‌ها:** `AppRoot` یک `Scaffold` با `NavigationBar` (خانه/تقویم) و FAB دارد؛ وضعیت تب، ماه و روز انتخابی با `rememberSaveable` می‌ماند؛ دیالوگ «پرداخت شد» در AppRoot مشترک است؛ `HomeScreen` و `CalendarScreen` فقط `contentPadding` می‌گیرند.
 - **فیلد remindDaysBefore** ذخیره می‌شود ولی هنوز هشداری نیست (v0.5.0).
 - **تنظیمات:** `SettingsStore` (SharedPreferences) فقط واحد تومان/ریال را نگه می‌دارد.
 
@@ -44,11 +46,11 @@ stage: v0.3.0 - صفحه‌ی اصلی و فرم افزودن/ویرایش
 | `app/build.gradle.kts` | تنظیم اپ، امضا، R8، Room/KSP |
 | `.github/workflows/build.yml` | verify، debug، release |
 | `scripts/check_version.py` | بررسی هم‌نسخه بودن (gradle.properties، Manual، CHANGELOG، این فایل) |
-| `app/.../core/` | GregorianMath، JalaliCalendar، PersianDigits، MoneyFormat، Clock، DueTiming، DueLogic، DueSummary، DueTemplates، DueForm (بدون Android) |
-| `app/.../ui/` | AppRoot، DueViewModel، home/HomeScreen، form/DueFormScreen، components/ (ChoiceChip، ClickableCard، JalaliDatePickerDialog) |
+| `app/.../core/` | GregorianMath، JalaliCalendar، PersianDigits، MoneyFormat، Clock، DueTiming، DueLogic، DueSummary، DueTemplates، DueForm، DueOccurrences، CalendarGrid (بدون Android) |
+| `app/.../ui/` | AppRoot، DueViewModel، home/HomeScreen، calendar/CalendarScreen، form/DueFormScreen، components/ (ChoiceChip، ClickableCard، JalaliDatePickerDialog، PayConfirmDialog) |
 | `app/.../data/` | Enums، DueEntity، DueDao، AppDatabase، DueRepository |
 | `app/.../ui/theme/` | Theme، Palettes، Type، UrgencyColors |
-| `app/src/test/.../core/` | ۴۴ تست واحد (تقویم، مبلغ، ارقام، ساعت، فوریت، جمع‌ها، پرداخت شد، فرم، قالب‌ها) |
+| `app/src/test/.../core/` | ۵۸ تست واحد (تقویم، مبلغ، ارقام، ساعت، فوریت، جمع‌ها، پرداخت شد، فرم، قالب‌ها، شبکه‌ی ماه، نوبت‌های پیش‌بینی‌شده) |
 | `docs/Manual.html` | راهنمای کامل داخل پروژه (با `tools/build_manual` در چت ساخته می‌شود) |
 
 ## وابستگی‌ها (نسخه‌ی دقیق)
