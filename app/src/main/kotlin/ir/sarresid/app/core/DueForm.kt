@@ -48,6 +48,9 @@ object DueFormLogic {
     const val MAX_EVERY_DAYS = 3650
     const val MAX_REMIND_DAYS = 14
 
+    /** remindDaysBefore = -1 یعنی «بدون هشدار». */
+    const val NO_REMINDER = -1
+
     fun newForm(todayEpochDay: Long, unit: MoneyUnit): DueFormState =
         DueFormState(dueEpochDay = todayEpochDay, unit = unit)
 
@@ -154,7 +157,7 @@ object DueFormLogic {
             installmentPaid = if (isInstallment) parseInt(state.installmentPaidText) ?: 0 else 0,
             recurrence = recurrence,
             recurrenceEveryDays = everyDays,
-            remindDaysBefore = state.remindDaysBefore.coerceIn(0, MAX_REMIND_DAYS),
+            remindDaysBefore = state.remindDaysBefore.coerceIn(NO_REMINDER, MAX_REMIND_DAYS),
             status = state.status,
             createdAtMillis = if (state.createdAtMillis == 0L) nowMillis else state.createdAtMillis,
             paidAtMillis = state.paidAtMillis

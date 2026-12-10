@@ -49,6 +49,8 @@ fun HomeScreen(
     unit: MoneyUnit,
     todayEpochDay: Long,
     contentPadding: PaddingValues,
+    notificationsOff: Boolean,
+    onOpenAlerts: () -> Unit,
     onEdit: (DueEntity) -> Unit,
     onRequestPay: (DueEntity) -> Unit,
     onUnitChange: (MoneyUnit) -> Unit
@@ -80,7 +82,26 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item(key = "header") {
-            Header(todayEpochDay = todayEpochDay, unit = unit, onUnitChange = onUnitChange)
+            Header(todayEpochDay = todayEpochDay, unit = unit, onUnitChange = onUnitChange, onOpenAlerts = onOpenAlerts)
+        }
+        if (notificationsOff && dueList.any { it.remindDaysBefore >= 0 }) {
+            item(key = "notif_banner") {
+                ClickableCard(onClick = onOpenAlerts, modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "⚠️ اعلان‌ها خاموش‌اند",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                        Text(
+                            text = "تا اعلان‌ها را روشن نکنی هشدار سررسیدها را نمی‌بینی. اینجا را بزن.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
         }
         item(key = "summary") {
             SummaryBlock(totals = totals, unit = unit)
@@ -118,7 +139,12 @@ fun HomeScreen(
 }
 
 @Composable
-private fun Header(todayEpochDay: Long, unit: MoneyUnit, onUnitChange: (MoneyUnit) -> Unit) {
+private fun Header(
+    todayEpochDay: Long,
+    unit: MoneyUnit,
+    onUnitChange: (MoneyUnit) -> Unit,
+    onOpenAlerts: () -> Unit
+) {
     val today = JalaliCalendar.fromEpochDay(todayEpochDay)
     val weekday = JalaliCalendar.weekdayName(JalaliCalendar.dayOfWeek(todayEpochDay))
     Column {
@@ -134,9 +160,15 @@ private fun Header(todayEpochDay: Long, unit: MoneyUnit, onUnitChange: (MoneyUni
             color = MaterialTheme.colorScheme.onBackground
         )
         Spacer(modifier = Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             ChoiceChip(label = MoneyUnit.TOMAN.labelFa, selected = unit == MoneyUnit.TOMAN, onClick = { onUnitChange(MoneyUnit.TOMAN) })
             ChoiceChip(label = MoneyUnit.RIAL.labelFa, selected = unit == MoneyUnit.RIAL, onClick = { onUnitChange(MoneyUnit.RIAL) })
+            Spacer(modifier = Modifier.weight(1f))
+            TextButton(onClick = onOpenAlerts) { Text("🔔 هشدارها") }
         }
     }
 }

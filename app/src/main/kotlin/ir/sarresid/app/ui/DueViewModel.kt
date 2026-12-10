@@ -22,7 +22,9 @@ import kotlinx.coroutines.launch
 /** وضعیت صفحه‌ی اصلی و فرم. فرم داخل ViewModel می‌ماند تا با چرخش صفحه از بین نرود. */
 class DueViewModel(
     private val repository: DueRepository,
-    private val settings: SettingsStore
+    private val settings: SettingsStore,
+    /** بعد از هر تغییر سررسیدها صدا زده می‌شود تا هشدارها از نو برنامه‌ریزی شوند. */
+    private val onDuesChanged: () -> Unit = {}
 ) : ViewModel() {
 
     private val _dues = MutableStateFlow<List<DueEntity>?>(null)
@@ -80,6 +82,7 @@ class DueViewModel(
         viewModelScope.launch {
             if (entity.id == 0L) repository.add(entity) else repository.update(entity)
             _form.value = null
+            onDuesChanged()
         }
     }
 
@@ -92,21 +95,24 @@ class DueViewModel(
         viewModelScope.launch {
             repository.getById(id)?.let { repository.delete(it) }
             _form.value = null
+            onDuesChanged()
         }
     }
 
     fun markPaid(due: DueEntity) {
         viewModelScope.launch {
             repository.update(DueLogic.markPaid(due, System.currentTimeMillis()))
+            onDuesChanged()
         }
     }
 }
 
 class DueViewModelFactory(
     private val repository: DueRepository,
-    private val settings: SettingsStore
+    private val settings: SettingsStore,
+    private val onDuesChanged: () -> Unit
 ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T =
-        DueViewModel(repository, settings) as T
+        DueViewModel(repository, settings, onDuesChanged) as T
 }

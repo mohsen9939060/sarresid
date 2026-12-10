@@ -13,6 +13,9 @@ interface DueDao {
     @Query("SELECT * FROM dues WHERE status = 'ACTIVE' ORDER BY dueEpochDay ASC, id ASC")
     fun observeActive(): Flow<List<DueEntity>>
 
+    @Query("SELECT * FROM dues WHERE status = 'ACTIVE' ORDER BY dueEpochDay ASC, id ASC")
+    suspend fun getActive(): List<DueEntity>
+
     @Query("SELECT * FROM dues ORDER BY dueEpochDay ASC, id ASC")
     fun observeAll(): Flow<List<DueEntity>>
 

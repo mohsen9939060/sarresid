@@ -20,24 +20,38 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import ir.sarresid.app.alerts.AlertPermissions
+import ir.sarresid.app.alerts.NotificationHelper
+import ir.sarresid.app.core.AlertPlanner
+import ir.sarresid.app.core.AlertText
 import ir.sarresid.app.core.CalendarGrid
 import ir.sarresid.app.core.Clock
 import ir.sarresid.app.core.JalaliCalendar
 import ir.sarresid.app.data.DueEntity
+import ir.sarresid.app.data.SettingsStore
+import ir.sarresid.app.ui.alerts.AlertSettingsScreen
 import ir.sarresid.app.ui.calendar.CalendarScreen
 import ir.sarresid.app.ui.components.PayConfirmDialog
 import ir.sarresid.app.ui.form.DueFormScreen
 import ir.sarresid.app.ui.home.HomeScreen
 import kotlinx.coroutines.delay
+import java.util.TimeZone
 
 private const val TAB_HOME = 0
 private const val TAB_CALENDAR = 1
 
 /** ریشه‌ی رابط: تب خانه، تب تقویم یا فرم افزودن/ویرایش. راست‌به‌چپ اجباری است. */
 @Composable
-fun AppRoot(viewModel: DueViewModel) {
+fun AppRoot(
+    viewModel: DueViewModel,
+    settings: SettingsStore,
+    resumeTick: Int,
+    onRequestNotificationPermission: () -> Unit,
+    onRefreshAlerts: () -> Unit
+) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         val dues by viewModel.dues.collectAsState()
         val unit by viewModel.unit.collectAsState()
@@ -60,8 +74,31 @@ fun AppRoot(viewModel: DueViewModel) {
         var selectedDay by rememberSaveable { mutableStateOf(Clock.todayEpochDay()) }
         var payTarget by remember { mutableStateOf<DueEntity?>(null) }
 
+        // ----- هشدارها -----
+        val context = LocalContext.current
+        var showAlerts by rememberSaveable { mutableStateOf(false) }
+        var alertTime by remember { mutableStateOf(settings.getAlertTime()) }
+        // با هر بازگشت به اپ (مثلاً از تنظیمات گوشی) وضعیت اجازه‌ها دوباره خوانده می‌شود.
+        val notificationsOn = remember(resumeTick) { AlertPermissions.notificationsEnabled(context) }
+        val exactAllowed = remember(resumeTick) { AlertPermissions.canScheduleExact(context) }
+        val nextAlertText = remember(dues, alertTime, resumeTick, showAlerts) {
+            val list = dues.orEmpty()
+            val now = System.currentTimeMillis()
+            val tz = TimeZone.getDefault().getOffset(now)
+            val plan = AlertPlanner.plan(list, alertTime.first, alertTime.second, tz, settings.getSnoozes())
+            val decision = AlertPlanner.decide(plan, settings.getDeliveredKeys(), now, false)
+            val at = decision.nextTriggerMillis
+            if (at == null) {
+                null
+            } else {
+                val title = list.firstOrNull { it.id == decision.nextDueId }?.title
+                AlertText.formatTrigger(at, tz) + if (title != null) " · " + title else ""
+            }
+        }
+
         val formOpen = form != null
         BackHandler(enabled = formOpen) { viewModel.closeForm() }
+        BackHandler(enabled = showAlerts && !formOpen) { showAlerts = false }
 
         Surface(
             modifier = Modifier.fillMaxSize(),
@@ -80,6 +117,25 @@ fun AppRoot(viewModel: DueViewModel) {
                         onSave = { viewModel.submitForm() },
                         onClose = { viewModel.closeForm() },
                         onDelete = { viewModel.deleteFromForm() }
+                    )
+                } else if (showAlerts) {
+                    AlertSettingsScreen(
+                        notificationsEnabled = notificationsOn,
+                        needsRuntimePermission = AlertPermissions.needsRuntimeNotificationPermission(),
+                        exactAlarmAllowed = exactAllowed,
+                        hour = alertTime.first,
+                        minute = alertTime.second,
+                        nextAlertText = nextAlertText,
+                        onRequestNotificationPermission = onRequestNotificationPermission,
+                        onOpenNotificationSettings = { AlertPermissions.openNotificationSettings(context) },
+                        onOpenExactAlarmSettings = { AlertPermissions.openExactAlarmSettings(context) },
+                        onChangeTime = { hour, minute ->
+                            settings.setAlertTime(hour, minute)
+                            alertTime = hour to minute
+                            onRefreshAlerts()
+                        },
+                        onSendTest = { NotificationHelper.postTest(context) },
+                        onBack = { showAlerts = false }
                     )
                 } else {
                     Scaffold(
@@ -116,6 +172,8 @@ fun AppRoot(viewModel: DueViewModel) {
                                 unit = unit,
                                 todayEpochDay = today,
                                 contentPadding = inner,
+                                notificationsOff = !notificationsOn,
+                                onOpenAlerts = { showAlerts = true },
                                 onEdit = { due -> viewModel.openEditForm(due) },
                                 onRequestPay = { due -> payTarget = due },
                                 onUnitChange = { value -> viewModel.setUnit(value) }

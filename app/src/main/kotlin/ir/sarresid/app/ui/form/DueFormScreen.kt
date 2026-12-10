@@ -288,15 +288,15 @@ fun DueFormScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             OutlinedButton(
-                onClick = { onChange { it.copy(remindDaysBefore = (it.remindDaysBefore - 1).coerceAtLeast(0)) } },
+                onClick = { onChange { it.copy(remindDaysBefore = (it.remindDaysBefore - 1).coerceAtLeast(DueFormLogic.NO_REMINDER)) } },
                 modifier = Modifier.size(48.dp),
                 contentPadding = PaddingValues(0.dp)
             ) { Text("−") }
             Text(
-                text = if (state.remindDaysBefore == 0) {
-                    "همان روز"
-                } else {
-                    PersianDigits.toPersian(state.remindDaysBefore.toString()) + " روز قبل"
+                text = when {
+                    state.remindDaysBefore < 0 -> "بدون هشدار"
+                    state.remindDaysBefore == 0 -> "همان روز"
+                    else -> PersianDigits.toPersian(state.remindDaysBefore.toString()) + " روز قبل"
                 },
                 style = MaterialTheme.typography.titleMedium
             )
@@ -309,7 +309,7 @@ fun DueFormScreen(
             ) { Text("+") }
         }
         Text(
-            text = "فعلاً این زمان فقط ذخیره می‌شود؛ هشدار واقعی در نسخه‌ی ۰٫۵٫۰ فعال می‌شود.",
+            text = "اعلان روز سررسید همیشه می‌آید؛ اگر عدد بزرگ‌تر از صفر باشد، یک اعلان هم همان‌قدر روز زودتر می‌آید. ساعت اعلان را در «هشدارها» تنظیم کن.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
