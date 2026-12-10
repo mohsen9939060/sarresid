@@ -1,6 +1,7 @@
 package ir.sarresid.app.ui.alerts
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,12 +22,20 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ir.sarresid.app.core.AlertText
+import ir.sarresid.app.core.BatteryGuide
+import ir.sarresid.app.core.Brand
+import ir.sarresid.app.core.PersianDigits
+import ir.sarresid.app.ui.components.ChoiceChip
 
 /** صفحه‌ی «هشدارها»: وضعیت اجازه‌ها، ساعت ارسال، اعلان آزمایشی و هشدار بعدی. */
 @Composable
@@ -37,13 +46,20 @@ fun AlertSettingsScreen(
     hour: Int,
     minute: Int,
     nextAlertText: String?,
+    batteryRestricted: Boolean,
+    deviceName: String,
+    detectedBrand: Brand,
     onRequestNotificationPermission: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onOpenExactAlarmSettings: () -> Unit,
     onChangeTime: (Int, Int) -> Unit,
     onSendTest: () -> Unit,
+    onOpenBatterySettings: () -> Unit,
+    onOpenAppDetails: () -> Unit,
     onBack: () -> Unit
 ) {
+    var guideBrand by remember(detectedBrand) { mutableStateOf(detectedBrand) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -182,6 +198,68 @@ fun AlertSettingsScreen(
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
             ) { Text("ارسال اعلان آزمایشی") }
+        }
+
+        // ----- پایدار ماندن هشدار (باتری) -----
+        StatusCard(
+            title = "پایدار ماندن هشدار (باتری)",
+            ok = !batteryRestricted,
+            description = (if (batteryRestricted) {
+                "بهینه‌سازی باتری برای «سررسید» روشن است؛ بعضی گوشی‌ها در این حالت اپ را می‌کشند و هشدار از دست می‌رود."
+            } else {
+                "بهینه‌سازی باتری برای «سررسید» خاموش است؛ این برای هشدار بهترین حالت است."
+            }) + "\nگوشی تو: " + deviceName
+        ) {
+            if (batteryRestricted) {
+                Button(onClick = onOpenBatterySettings) { Text("فهرست بهینه‌سازی باتری") }
+            }
+            OutlinedButton(onClick = onOpenAppDetails) { Text("اطلاعات برنامه") }
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "راهنمای برند گوشی",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = "گوشی تو به‌نظر «" + detectedBrand.labelFa + "» است. اگر برند دیگری داری، آن را انتخاب کن.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                for (brand in Brand.values()) {
+                    ChoiceChip(
+                        label = brand.labelFa,
+                        selected = guideBrand == brand,
+                        onClick = { guideBrand = brand }
+                    )
+                }
+            }
+            val steps = BatteryGuide.steps(guideBrand)
+            for ((index, step) in steps.withIndex()) {
+                Text(
+                    text = PersianDigits.toPersian((index + 1).toString()) + ". " + step,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            Text(
+                text = BatteryGuide.NAMING_NOTE,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
 
         Spacer(modifier = Modifier.size(24.dp))

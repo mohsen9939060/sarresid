@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 
 /** بررسی و باز کردن تنظیمات اجازه‌های لازم برای هشدار. */
@@ -20,6 +21,17 @@ object AlertPermissions {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true
         val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         return manager.canScheduleExactAlarms()
+    }
+
+    /** true یعنی بهینه‌سازی باتری برای اپ خاموش است (اپ کمتر کشته می‌شود). */
+    fun isIgnoringBatteryOptimizations(context: Context): Boolean {
+        val manager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+        return manager.isIgnoringBatteryOptimizations(context.packageName)
+    }
+
+    /** فهرست برنامه‌های «بهینه‌سازی‌شده»؛ بدون نیاز به مجوز ویژه. */
+    fun openBatteryOptimizationSettings(context: Context) {
+        start(context, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
     }
 
     fun openNotificationSettings(context: Context) {

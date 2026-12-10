@@ -1,5 +1,6 @@
 package ir.sarresid.app.ui
 
+import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +28,7 @@ import ir.sarresid.app.alerts.AlertPermissions
 import ir.sarresid.app.alerts.NotificationHelper
 import ir.sarresid.app.core.AlertPlanner
 import ir.sarresid.app.core.AlertText
+import ir.sarresid.app.core.BatteryGuide
 import ir.sarresid.app.core.CalendarGrid
 import ir.sarresid.app.core.Clock
 import ir.sarresid.app.core.JalaliCalendar
@@ -81,6 +83,9 @@ fun AppRoot(
         // با هر بازگشت به اپ (مثلاً از تنظیمات گوشی) وضعیت اجازه‌ها دوباره خوانده می‌شود.
         val notificationsOn = remember(resumeTick) { AlertPermissions.notificationsEnabled(context) }
         val exactAllowed = remember(resumeTick) { AlertPermissions.canScheduleExact(context) }
+        val batteryRestricted = remember(resumeTick) { !AlertPermissions.isIgnoringBatteryOptimizations(context) }
+        val deviceName = remember { Build.MANUFACTURER + " " + Build.MODEL }
+        val detectedBrand = remember { BatteryGuide.brandFor(Build.MANUFACTURER) }
         val nextAlertText = remember(dues, alertTime, resumeTick, showAlerts) {
             val list = dues.orEmpty()
             val now = System.currentTimeMillis()
@@ -126,6 +131,9 @@ fun AppRoot(
                         hour = alertTime.first,
                         minute = alertTime.second,
                         nextAlertText = nextAlertText,
+                        batteryRestricted = batteryRestricted,
+                        deviceName = deviceName,
+                        detectedBrand = detectedBrand,
                         onRequestNotificationPermission = onRequestNotificationPermission,
                         onOpenNotificationSettings = { AlertPermissions.openNotificationSettings(context) },
                         onOpenExactAlarmSettings = { AlertPermissions.openExactAlarmSettings(context) },
@@ -135,6 +143,8 @@ fun AppRoot(
                             onRefreshAlerts()
                         },
                         onSendTest = { NotificationHelper.postTest(context) },
+                        onOpenBatterySettings = { AlertPermissions.openBatteryOptimizationSettings(context) },
+                        onOpenAppDetails = { AlertPermissions.openAppDetails(context) },
                         onBack = { showAlerts = false }
                     )
                 } else {

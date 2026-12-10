@@ -6,6 +6,7 @@ import ir.sarresid.app.core.AlertPlanner
 import ir.sarresid.app.core.AlertText
 import ir.sarresid.app.core.Clock
 import ir.sarresid.app.core.PlannedAlert
+import ir.sarresid.app.data.Direction
 import ir.sarresid.app.data.DueRepository
 import ir.sarresid.app.data.SettingsStore
 import kotlinx.coroutines.sync.Mutex
@@ -47,14 +48,21 @@ class AlertEngine(
                 for (alert in decision.deliver) {
                     val due = byId[alert.dueId] ?: continue
                     val (title, body) = AlertText.build(due, alert.kind, today, unit)
-                    NotificationHelper.post(context, notificationId(alert.dueId), title, body)
+                    NotificationHelper.post(
+                        context,
+                        notificationId(alert.dueId),
+                        title,
+                        body,
+                        dueId = due.id,
+                        receive = due.direction == Direction.RECEIVE
+                    )
                     posted.add(alert)
                 }
             }
 
             val handledKeys = (posted + decision.markOnly).map { it.key }
             settings.setDeliveredKeys(AlertPlanner.pruneDelivered(delivered + handledKeys, plan))
-            for (alert in posted) {
+            for (alert in posted + decision.markOnly) {
                 if (alert.kind == AlertKind.SNOOZE) settings.clearSnooze(alert.dueId)
             }
 
@@ -62,5 +70,10 @@ class AlertEngine(
         }
     }
 
-    private fun notificationId(dueId: Long): Int = (dueId % 1_000_000L).toInt() + 1000
+    private fun notificationId(dueId: Long): Int = notificationIdFor(dueId)
+
+    companion object {
+        /** شناسه‌ی اعلان هر سررسید؛ همان برای لغو اعلان بعد از زدن دکمه‌ها به کار می‌رود. */
+        fun notificationIdFor(dueId: Long): Int = (dueId % 1_000_000L).toInt() + 1000
+    }
 }

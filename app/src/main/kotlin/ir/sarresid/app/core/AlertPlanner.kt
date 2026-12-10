@@ -47,6 +47,14 @@ object AlertPlanner {
         epochDay * DAY_MILLIS + hour * HOUR_MILLIS + minute * MINUTE_MILLIS - tzOffsetMillis
 
     /**
+     * زمان «یک روز بعد یادآوری کن»: فردا (به وقت محلی) در همان ساعت پیش‌فرض هشدارها.
+     */
+    fun snoozeTriggerMillis(nowMillis: Long, tzOffsetMillis: Int, hour: Int, minute: Int): Long {
+        val localDay = Math.floorDiv(nowMillis + tzOffsetMillis, DAY_MILLIS)
+        return triggerMillis(localDay + 1L, hour, minute, tzOffsetMillis)
+    }
+
+    /**
      * همه‌ی هشدارهای سررسیدهای فعال، مرتب بر اساس زمان:
      * - روز سررسید (همیشه)، به‌جز وقتی remindDaysBefore = «بدون هشدار».
      * - هشدار زودهنگام N روز قبل (اگر N > 0).

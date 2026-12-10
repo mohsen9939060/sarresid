@@ -29,6 +29,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".alerts.AlertActionReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".alerts.BootReceiver"
             android:exported="true">
             <intent-filter>

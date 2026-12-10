@@ -94,6 +94,7 @@ class DueViewModel(
         }
         viewModelScope.launch {
             repository.getById(id)?.let { repository.delete(it) }
+            settings.clearSnooze(id)
             _form.value = null
             onDuesChanged()
         }
@@ -102,6 +103,7 @@ class DueViewModel(
     fun markPaid(due: DueEntity) {
         viewModelScope.launch {
             repository.update(DueLogic.markPaid(due, System.currentTimeMillis()))
+            settings.clearSnooze(due.id)
             onDuesChanged()
         }
     }
