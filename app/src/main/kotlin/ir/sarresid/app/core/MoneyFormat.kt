@@ -27,6 +27,30 @@ object MoneyFormat {
         return if (withUnit) "$signed ${unit.labelFa}" else signed
     }
 
+    /**
+     * مبلغ فشرده برای برچسب نمودار، بدون برچسب واحد: «۵۰۰ هزار»، «۱٫۲۵ میلیون»، «۲٫۵ میلیارد».
+     * کوچک‌تر از ۱۰۰۰ همان عدد کامل است. تا دو رقم اعشار و بدون صفرهای آخر.
+     */
+    fun compact(amountRial: Long, unit: MoneyUnit): String {
+        val negative = amountRial < 0
+        val safe = if (amountRial == Long.MIN_VALUE) Long.MAX_VALUE else Math.abs(amountRial)
+        val value = (safe / unit.rialPerUnit).toDouble()
+        val (number, label) = when {
+            value >= 999_995_000.0 -> (value / 1e9) to " میلیارد"
+            value >= 999_995.0 -> (value / 1e6) to " میلیون"
+            value >= 1_000.0 -> (value / 1e3) to " هزار"
+            else -> value to ""
+        }
+        val rounded = Math.round(number * 100.0) / 100.0
+        val text = if (rounded == Math.floor(rounded)) {
+            rounded.toLong().toString()
+        } else {
+            "%.2f".format(java.util.Locale.ROOT, rounded).trimEnd('0').trimEnd('.')
+        }
+        val decimal = PersianDigits.toPersian(text).replace('.', '\u066B')
+        return (if (negative) "\u2212" else "") + decimal + label
+    }
+
     private fun group(digits: String): String {
         if (digits.length <= 3) return digits
         val sb = StringBuilder()

@@ -39,11 +39,13 @@ import ir.sarresid.app.ui.calendar.CalendarScreen
 import ir.sarresid.app.ui.components.PayConfirmDialog
 import ir.sarresid.app.ui.form.DueFormScreen
 import ir.sarresid.app.ui.home.HomeScreen
+import ir.sarresid.app.ui.report.ReportScreen
 import kotlinx.coroutines.delay
 import java.util.TimeZone
 
 private const val TAB_HOME = 0
 private const val TAB_CALENDAR = 1
+private const val TAB_REPORT = 2
 
 /** ریشه‌ی رابط: تب خانه، تب تقویم یا فرم افزودن/ویرایش. راست‌به‌چپ اجباری است. */
 @Composable
@@ -74,6 +76,8 @@ fun AppRoot(
         var calYear by rememberSaveable { mutableStateOf(startDate.year) }
         var calMonth by rememberSaveable { mutableStateOf(startDate.month) }
         var selectedDay by rememberSaveable { mutableStateOf(Clock.todayEpochDay()) }
+        var reportYear by rememberSaveable { mutableStateOf(startDate.year) }
+        var reportMonth by rememberSaveable { mutableStateOf(startDate.month) }
         var payTarget by remember { mutableStateOf<DueEntity?>(null) }
 
         // ----- هشدارها -----
@@ -164,15 +168,23 @@ fun AppRoot(
                                     icon = { Text("🗓️") },
                                     label = { Text("تقویم") }
                                 )
+                                NavigationBarItem(
+                                    selected = tab == TAB_REPORT,
+                                    onClick = { tab = TAB_REPORT },
+                                    icon = { Text("📊") },
+                                    label = { Text("گزارش") }
+                                )
                             }
                         },
                         floatingActionButton = {
-                            ExtendedFloatingActionButton(
-                                onClick = {
-                                    viewModel.openNewForm(if (tab == TAB_CALENDAR) selectedDay else null)
+                            if (tab != TAB_REPORT) {
+                                ExtendedFloatingActionButton(
+                                    onClick = {
+                                        viewModel.openNewForm(if (tab == TAB_CALENDAR) selectedDay else null)
+                                    }
+                                ) {
+                                    Text("+ افزودن سررسید")
                                 }
-                            ) {
-                                Text("+ افزودن سررسید")
                             }
                         }
                     ) { inner ->
@@ -188,7 +200,7 @@ fun AppRoot(
                                 onRequestPay = { due -> payTarget = due },
                                 onUnitChange = { value -> viewModel.setUnit(value) }
                             )
-                        } else {
+                        } else if (tab == TAB_CALENDAR) {
                             CalendarScreen(
                                 dues = dues,
                                 unit = unit,
@@ -207,6 +219,19 @@ fun AppRoot(
                                 onSelectDay = { epoch -> selectedDay = epoch },
                                 onEdit = { due -> viewModel.openEditForm(due) },
                                 onRequestPay = { due -> payTarget = due }
+                            )
+                        } else {
+                            ReportScreen(
+                                dues = dues,
+                                unit = unit,
+                                todayEpochDay = today,
+                                year = reportYear,
+                                month = reportMonth,
+                                contentPadding = inner,
+                                onMonthChange = { year, month ->
+                                    reportYear = year
+                                    reportMonth = month
+                                }
                             )
                         }
                     }
