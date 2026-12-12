@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import ir.sarresid.app.BuildConfig
 import ir.sarresid.app.alerts.AlertPermissions
 import ir.sarresid.app.alerts.NotificationHelper
 import ir.sarresid.app.core.AlertPlanner
@@ -36,16 +37,21 @@ import ir.sarresid.app.data.DueEntity
 import ir.sarresid.app.data.SettingsStore
 import ir.sarresid.app.ui.alerts.AlertSettingsScreen
 import ir.sarresid.app.ui.calendar.CalendarScreen
+import ir.sarresid.app.ui.components.LocalHideAmounts
 import ir.sarresid.app.ui.components.PayConfirmDialog
 import ir.sarresid.app.ui.form.DueFormScreen
 import ir.sarresid.app.ui.home.HomeScreen
+import ir.sarresid.app.ui.lock.BiometricHelper
+import ir.sarresid.app.ui.lock.LockScreen
 import ir.sarresid.app.ui.report.ReportScreen
+import ir.sarresid.app.ui.settings.SettingsScreen
 import kotlinx.coroutines.delay
 import java.util.TimeZone
 
 private const val TAB_HOME = 0
 private const val TAB_CALENDAR = 1
 private const val TAB_REPORT = 2
+private const val TAB_SETTINGS = 3
 
 /** ریشه‌ی رابط: تب خانه، تب تقویم یا فرم افزودن/ویرایش. راست‌به‌چپ اجباری است. */
 @Composable
@@ -56,7 +62,12 @@ fun AppRoot(
     onRequestNotificationPermission: () -> Unit,
     onRefreshAlerts: () -> Unit
 ) {
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+    val ui by viewModel.ui.collectAsState()
+    val locked by viewModel.locked.collectAsState()
+    CompositionLocalProvider(
+        LocalLayoutDirection provides LayoutDirection.Rtl,
+        LocalHideAmounts provides ui.hideAmounts
+    ) {
         val dues by viewModel.dues.collectAsState()
         val unit by viewModel.unit.collectAsState()
         val form by viewModel.form.collectAsState()
@@ -88,6 +99,7 @@ fun AppRoot(
         val notificationsOn = remember(resumeTick) { AlertPermissions.notificationsEnabled(context) }
         val exactAllowed = remember(resumeTick) { AlertPermissions.canScheduleExact(context) }
         val batteryRestricted = remember(resumeTick) { !AlertPermissions.isIgnoringBatteryOptimizations(context) }
+        val biometricSupported = remember { BiometricHelper.isAvailable(context) }
         val deviceName = remember { Build.MANUFACTURER + " " + Build.MODEL }
         val detectedBrand = remember { BatteryGuide.brandFor(Build.MANUFACTURER) }
         val nextAlertText = remember(dues, alertTime, resumeTick, showAlerts) {
@@ -113,7 +125,16 @@ fun AppRoot(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
         ) {
-            Crossfade(targetState = formOpen, label = "screen") { showForm ->
+            if (locked) {
+                LockScreen(
+                    pinLength = ui.pinLength.coerceAtLeast(4),
+                    biometricAvailable = ui.biometricEnabled && biometricSupported,
+                    onSubmitPin = { pin -> viewModel.tryUnlock(pin) },
+                    onBiometric = {
+                        BiometricHelper.authenticate(context) { viewModel.unlockWithBiometric() }
+                    }
+                )
+            } else Crossfade(targetState = formOpen, label = "screen") { showForm ->
                 val current = form
                 if (showForm && current != null) {
                     DueFormScreen(
@@ -174,10 +195,16 @@ fun AppRoot(
                                     icon = { Text("📊") },
                                     label = { Text("گزارش") }
                                 )
+                                NavigationBarItem(
+                                    selected = tab == TAB_SETTINGS,
+                                    onClick = { tab = TAB_SETTINGS },
+                                    icon = { Text("⚙️") },
+                                    label = { Text("تنظیمات") }
+                                )
                             }
                         },
                         floatingActionButton = {
-                            if (tab != TAB_REPORT) {
+                            if (tab == TAB_HOME || tab == TAB_CALENDAR) {
                                 ExtendedFloatingActionButton(
                                     onClick = {
                                         viewModel.openNewForm(if (tab == TAB_CALENDAR) selectedDay else null)
@@ -195,6 +222,8 @@ fun AppRoot(
                                 todayEpochDay = today,
                                 contentPadding = inner,
                                 notificationsOff = !notificationsOn,
+                                hideAmounts = ui.hideAmounts,
+                                onToggleHide = { viewModel.setHideAmounts(!ui.hideAmounts) },
                                 onOpenAlerts = { showAlerts = true },
                                 onEdit = { due -> viewModel.openEditForm(due) },
                                 onRequestPay = { due -> payTarget = due },
@@ -220,7 +249,7 @@ fun AppRoot(
                                 onEdit = { due -> viewModel.openEditForm(due) },
                                 onRequestPay = { due -> payTarget = due }
                             )
-                        } else {
+                        } else if (tab == TAB_REPORT) {
                             ReportScreen(
                                 dues = dues,
                                 unit = unit,
@@ -232,6 +261,24 @@ fun AppRoot(
                                     reportYear = year
                                     reportMonth = month
                                 }
+                            )
+                        } else {
+                            SettingsScreen(
+                                ui = ui,
+                                unit = unit,
+                                biometricSupported = biometricSupported,
+                                versionName = BuildConfig.VERSION_NAME,
+                                contentPadding = inner,
+                                onThemeChange = { id -> viewModel.setTheme(id) },
+                                onUnitChange = { value -> viewModel.setUnit(value) },
+                                onHideAmountsChange = { hide -> viewModel.setHideAmounts(hide) },
+                                onBlockScreenshotsChange = { block -> viewModel.setBlockScreenshots(block) },
+                                onEnablePin = { pin -> viewModel.enablePin(pin) },
+                                onCheckPin = { pin -> viewModel.checkPin(pin) },
+                                onDisableLock = { viewModel.disableLock() },
+                                onBiometricChange = { enabled -> viewModel.setBiometricEnabled(enabled) },
+                                onTimeoutChange = { seconds -> viewModel.setLockTimeoutSeconds(seconds) },
+                                onOpenAlerts = { showAlerts = true }
                             )
                         }
                     }

@@ -31,7 +31,6 @@ import ir.sarresid.app.core.DueSummary
 import ir.sarresid.app.core.DueTiming
 import ir.sarresid.app.core.DueTotals
 import ir.sarresid.app.core.JalaliCalendar
-import ir.sarresid.app.core.MoneyFormat
 import ir.sarresid.app.core.MoneyUnit
 import ir.sarresid.app.core.PersianDigits
 import ir.sarresid.app.core.Urgency
@@ -42,6 +41,7 @@ import ir.sarresid.app.data.Recurrence
 import ir.sarresid.app.ui.components.ChoiceChip
 import ir.sarresid.app.ui.components.ClickableCard
 import ir.sarresid.app.ui.theme.urgencyStyle
+import ir.sarresid.app.ui.components.amountText
 
 @Composable
 fun HomeScreen(
@@ -50,6 +50,8 @@ fun HomeScreen(
     todayEpochDay: Long,
     contentPadding: PaddingValues,
     notificationsOff: Boolean,
+    hideAmounts: Boolean,
+    onToggleHide: () -> Unit,
     onOpenAlerts: () -> Unit,
     onEdit: (DueEntity) -> Unit,
     onRequestPay: (DueEntity) -> Unit,
@@ -82,7 +84,14 @@ fun HomeScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item(key = "header") {
-            Header(todayEpochDay = todayEpochDay, unit = unit, onUnitChange = onUnitChange, onOpenAlerts = onOpenAlerts)
+            Header(
+                todayEpochDay = todayEpochDay,
+                unit = unit,
+                hideAmounts = hideAmounts,
+                onUnitChange = onUnitChange,
+                onToggleHide = onToggleHide,
+                onOpenAlerts = onOpenAlerts
+            )
         }
         if (notificationsOff && dueList.any { it.remindDaysBefore >= 0 }) {
             item(key = "notif_banner") {
@@ -142,18 +151,29 @@ fun HomeScreen(
 private fun Header(
     todayEpochDay: Long,
     unit: MoneyUnit,
+    hideAmounts: Boolean,
     onUnitChange: (MoneyUnit) -> Unit,
+    onToggleHide: () -> Unit,
     onOpenAlerts: () -> Unit
 ) {
     val today = JalaliCalendar.fromEpochDay(todayEpochDay)
     val weekday = JalaliCalendar.weekdayName(JalaliCalendar.dayOfWeek(todayEpochDay))
     Column {
-        Text(
-            text = "سررسید",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "سررسید",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(onClick = onToggleHide) {
+                Text(if (hideAmounts) "👁 نمایش مبلغ‌ها" else "🙈 مخفی‌کردن مبلغ‌ها")
+            }
+        }
         Text(
             text = weekday + " " + today.formatLong(),
             style = MaterialTheme.typography.bodyMedium,
@@ -190,7 +210,7 @@ private fun SummaryBlock(totals: DueTotals, unit: MoneyUnit) {
                     color = MaterialTheme.colorScheme.onPrimary
                 )
                 Text(
-                    text = MoneyFormat.format(totals.weekRial, unit),
+                    text = amountText(totals.weekRial, unit),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimary
@@ -198,7 +218,7 @@ private fun SummaryBlock(totals: DueTotals, unit: MoneyUnit) {
                 if (totals.overdueCount > 0) {
                     Text(
                         text = PersianDigits.toPersian(totals.overdueCount.toString()) + " مورد عقب‌افتاده: " +
-                            MoneyFormat.format(totals.overdueRial, unit),
+                            amountText(totals.overdueRial, unit),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.padding(top = 4.dp)
@@ -227,7 +247,7 @@ private fun MiniTotal(label: String, rial: Long, unit: MoneyUnit, modifier: Modi
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
-            text = MoneyFormat.format(rial, unit),
+            text = amountText(rial, unit),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface
@@ -311,7 +331,7 @@ private fun DueCard(
             }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = MoneyFormat.format(due.amountRial, unit),
+                text = amountText(due.amountRial, unit),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = if (receive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface

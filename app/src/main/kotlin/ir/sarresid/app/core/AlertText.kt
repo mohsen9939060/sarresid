@@ -9,7 +9,13 @@ object AlertText {
     private const val DAY_MILLIS = 86_400_000L
 
     /** عنوان و متن اعلان؛ [todayEpochDay] روزِ لحظه‌ی ارسال است. */
-    fun build(due: DueEntity, kind: AlertKind, todayEpochDay: Long, unit: MoneyUnit): Pair<String, String> {
+    fun build(
+        due: DueEntity,
+        kind: AlertKind,
+        todayEpochDay: Long,
+        unit: MoneyUnit,
+        hideAmounts: Boolean = false
+    ): Pair<String, String> {
         val days = DueTiming.daysUntil(due.dueEpochDay, todayEpochDay)
         val receive = due.direction == Direction.RECEIVE
         val when_ = when {
@@ -20,8 +26,8 @@ object AlertText {
             else -> "از سررسید " + PersianDigits.toPersian((-days).toString()) + " روز گذشته"
         }
         val prefix = if (kind == AlertKind.SNOOZE) "یادآوری دوباره · " else ""
-        val body = prefix + when_ + " · " + MoneyFormat.format(due.amountRial, unit) + " · " +
-            JalaliCalendar.fromEpochDay(due.dueEpochDay).formatLong()
+        val amount = if (hideAmounts) "" else MoneyFormat.format(due.amountRial, unit) + " · "
+        val body = prefix + when_ + " · " + amount + JalaliCalendar.fromEpochDay(due.dueEpochDay).formatLong()
         return due.title to body
     }
 

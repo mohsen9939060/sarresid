@@ -1,6 +1,6 @@
 ---
-version: 0.6.0
-stage: v0.6.0 - گزارش و نمودارها (Canvas)
+version: 0.7.0
+stage: v0.7.0 - تم‌ها، تنظیمات، قفل و حریم خصوصی
 ---
 
 # وضعیت پروژه‌ی «سررسید»
@@ -8,9 +8,9 @@ stage: v0.6.0 - گزارش و نمودارها (Canvas)
 این فایل حافظه‌ی پروژه بین چت‌هاست. در چت تازه اول فقط همین را بخوان، بعد فقط فایل‌های لازم مرحله‌ی بعد را باز کن.
 
 ## نسخه و مرحله‌ی فعلی
-- نسخه: 0.6.0 (versionCode 600). فرمول: MAJOR*10000 + MINOR*100 + PATCH.
-- ساخته‌شده: v0.1.x زیرساخت و CI (روی Actions و گوشی تأیید شد)، v0.2.x هسته (Room، تقویم جلالی، مبلغ، فونت، پالت)، v0.3.0 صفحه‌ی اصلی و فرم، v0.4.0 تقویم ماهانه و جزئیات روز (روی Actions و گوشی تأیید شد)، v0.5.0 هشدارها (الف) (تأیید شد؛ هشدار روی گوشی کاربر آمد)، **v0.5.1 هشدارها (ب) (دکمه‌های اعلان و راهنمای باتری)، **v0.6.0 گزارش و نمودارها** (کد اندرویدی v0.5.1 و v0.6.0 هنوز گزارش نشده).
-- مرحله‌ی بعد: **v0.7.0** پنج تم (انتخاب کاربر؛ `AppPalette`/`Palettes` آماده است)، صفحه‌ی تنظیمات (واحد، ساعت هشدار، تم)، قفل برنامه (پین/اثر انگشت) و مخفی‌کردن مبلغ‌ها. توجه: قفل با اثر انگشت به `androidx.biometric` نیاز دارد (نسخه را از منبع رسمی بگیر).
+- نسخه: 0.7.0 (versionCode 700). فرمول: MAJOR*10000 + MINOR*100 + PATCH.
+- ساخته‌شده: v0.1.x زیرساخت و CI (روی Actions و گوشی تأیید شد)، v0.2.x هسته (Room، تقویم جلالی، مبلغ، فونت، پالت)، v0.3.0 صفحه‌ی اصلی و فرم، v0.4.0 تقویم ماهانه و جزئیات روز (روی Actions و گوشی تأیید شد)، v0.5.0 هشدارها (الف) (تأیید شد؛ هشدار روی گوشی کاربر آمد)، **v0.5.1 هشدارها (ب) (دکمه‌های اعلان و راهنمای باتری)، **v0.6.0 گزارش و نمودارها (تأیید شد)، **v0.7.0 تم‌ها، تنظیمات، قفل** (کد اندرویدی هنوز گزارش نشده).
+- مرحله‌ی بعد: **v0.8.0** پشتیبان‌گیری JSON (خروجی/ورودی سررسیدها و تنظیمات؛ فایل با Storage Access Framework `ACTION_CREATE_DOCUMENT`/`OPEN_DOCUMENT` بدون مجوز ذخیره‌سازی) و ویجت صفحه‌ی اصلی (AppWidgetProvider یا Glance؛ Glance را فقط با نسخه‌ی تأییدشده از منبع رسمی بگیر). ویجت باید به «مخفی‌کردن مبلغ» و قفل احترام بگذارد.
 - کاربر: مکالمه فارسی؛ ریپو `https://github.com/mohsen9939060/sarresid.git` (HTTPS با توکن؛ در دستورها همین را بنویس)؛ سیستم Ubuntu؛ فعلاً Secret های امضا گذاشته نشده (عمداً؛ آخر کار) و هر بار اپ را پاک و نصب می‌کند.
 
 ## تصمیم‌های معماری و دلیل
@@ -39,6 +39,10 @@ stage: v0.6.0 - گزارش و نمودارها (Canvas)
 - **دکمه‌های اعلان:** `AlertActionReceiver` (exported=false) با دو اکشن `MARK_PAID` و `SNOOZE`؛ PendingIntent با requestCode یکتا (`notificationId*2` و `+1`). snooze = فردا در ساعت ارسال (`AlertPlanner.snoozeTriggerMillis`)؛ بعد از ارسال/پرداخت/حذف پاک می‌شود. «پرداخت شد» از اعلان بدون تأیید است.
 - **راهنمای باتری:** `BatteryGuide` (تشخیص برند از `Build.MANUFACTURER` و متن مراحل؛ متن‌ها از دانش عمومی نوشته شده و روی همه‌ی مدل‌ها تأیید نشده) + `AlertPermissions.isIgnoringBatteryOptimizations` و `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS` (بدون مجوز ویژه).
 - **گزارش‌ها:** `Reports` (خالص، تست‌شده) روی سررسیدهای ACTIVE و `DueOccurrences` کار می‌کند؛ فقط PAY؛ «بار مالی» است نه «پرداخت انجام‌شده» (تاریخچه‌ی پرداخت ذخیره نمی‌شود؛ برای آن جدول `payments` و مایگریشن Room لازم است). نمودارها با Canvas در `ui/report/Charts.kt` (`DonutChart`, `BarChart`؛ در RTL میله‌ی اول سمت راست). رنگ دسته‌ها ثابت (`CategoryColors.kt`). تب سوم نوار پایین؛ FAB در تب گزارش پنهان است.
+- **تم:** `ThemeSpecs` (خالص؛ ۱۵ رنگ ARGB) ← `Palettes` (ColorScheme؛ secondary*=primary*، surfaceContainer*=surface/surfaceVariant). تست WCAG برای هر تم (onBackground/background ≥7، onSurface/surface ≥7، بقیه ≥4.5، outline ≥3). تنظیم `theme_id` = `auto` یا شناسه؛ auto → نیلی/شب. `SarresidTheme(themeId)`. رنگ‌های فوریت و دسته ثابت‌اند (نه وابسته به تم)؛ روشن/تیره بودن فوریت از luminance پس‌زمینه.
+- **قفل:** `PinHasher` (PBKDF2WithHmacSHA1، ۲۰k دور، نمک ۱۶ بایت، hex) + `LockPolicy` (قفل بعد از ۰/۳۰/۶۰/۳۰۰ ثانیه؛ انتظار ۳۰/۶۰/۳۰۰/۹۰۰ ثانیه از پین پنجم؛ شمارنده در SharedPreferences ماندگار). حالت قفل در ViewModel (`locked`)؛ `MainActivity.onStart/onStop` (بدون چرخش صفحه) `onAppReturned/onAppLeft` را صدا می‌زند. اثر انگشت: `android.hardware.biometrics.BiometricPrompt` (API 30+) نه androidx.biometric (به FragmentActivity نیاز دارد و با activity 1.10 تداخل دارد). دکمه‌های اعلان قفل را دور می‌زنند (طراحی آگاهانه، مستند شده).
+- **مخفی‌کردن مبلغ:** `LocalHideAmounts` + `amountText/compactAmountText` (در `ui/components/MoneyText.kt`)؛ در UI هرگز `MoneyFormat.format` را مستقیم صدا نزن (به‌جز فرم). اعلان‌ها: `AlertText.build(..., hideAmounts)`.
+- **FLAG_SECURE** از تنظیم `block_screenshots` در `SideEffect` MainActivity.
 - **بدون Room migration:** `remindDaysBefore = -1` یعنی بدون هشدار (ستون جدید لازم نشد). snooze در SharedPreferences (`"id:millis"`).
 - **اجازه‌ها:** POST_NOTIFICATIONS (زمان اجرا، Android 13+)، SCHEDULE_EXACT_ALARM (تنظیمات ویژه)، RECEIVE_BOOT_COMPLETED. صفحه‌ی «هشدارها» با `resumeTick` (MainActivity.onResume) وضعیت را تازه می‌کند.
 - **تنظیمات:** `SettingsStore` (SharedPreferences) فقط واحد تومان/ریال را نگه می‌دارد.
@@ -51,12 +55,12 @@ stage: v0.6.0 - گزارش و نمودارها (Canvas)
 | `app/build.gradle.kts` | تنظیم اپ، امضا، R8، Room/KSP |
 | `.github/workflows/build.yml` | verify، debug، release |
 | `scripts/check_version.py` | بررسی هم‌نسخه بودن (gradle.properties، Manual، CHANGELOG، این فایل) |
-| `app/.../core/` | GregorianMath، JalaliCalendar، PersianDigits، MoneyFormat، Clock، DueTiming، DueLogic، DueSummary، DueTemplates، DueForm، DueOccurrences، CalendarGrid، AlertPlanner، AlertText، BatteryGuide، Reports (بدون Android) |
+| `app/.../core/` | GregorianMath، JalaliCalendar، PersianDigits، MoneyFormat، Clock، DueTiming، DueLogic، DueSummary، DueTemplates، DueForm، DueOccurrences، CalendarGrid، AlertPlanner، AlertText، BatteryGuide، Reports، ThemeSpecs+Contrast، PinHasher، LockPolicy (بدون Android) |
 | `app/.../alerts/` | NotificationHelper، AlarmScheduler، AlertEngine، AlarmReceiver، AlertActionReceiver، BootReceiver، AlertWorker/AlertWork، AlertPermissions |
-| `app/.../ui/` | AppRoot، DueViewModel، home/HomeScreen، calendar/CalendarScreen، report/ReportScreen+Charts، form/DueFormScreen، components/ (ChoiceChip، ClickableCard، JalaliDatePickerDialog، PayConfirmDialog) |
+| `app/.../ui/` | AppRoot، DueViewModel، home/HomeScreen، calendar/CalendarScreen، report/ReportScreen+Charts، settings/SettingsScreen، lock/LockScreen+BiometricHelper، form/DueFormScreen، components/ (ChoiceChip، ClickableCard، JalaliDatePickerDialog، PayConfirmDialog) |
 | `app/.../data/` | Enums، DueEntity، DueDao، AppDatabase، DueRepository |
-| `app/.../ui/theme/` | Theme، Palettes، Type، UrgencyColors، CategoryColors |
-| `app/src/test/.../core/` | ۸۹ تست واحد (تقویم، مبلغ، ارقام، ساعت، فوریت، جمع‌ها، پرداخت شد، فرم، قالب‌ها، شبکه‌ی ماه، نوبت‌های پیش‌بینی‌شده) |
+| `app/.../ui/theme/` | Theme، Palettes (از ThemeSpecs)، Type، UrgencyColors، CategoryColors |
+| `app/src/test/.../core/` | ۱۰۱ تست واحد (تقویم، مبلغ، ارقام، ساعت، فوریت، جمع‌ها، پرداخت شد، فرم، قالب‌ها، شبکه‌ی ماه، نوبت‌های پیش‌بینی‌شده) |
 | `docs/Manual.html` | راهنمای کامل داخل پروژه (با `tools/build_manual` در چت ساخته می‌شود) |
 
 ## وابستگی‌ها (نسخه‌ی دقیق)
@@ -70,7 +74,7 @@ androidx.compose.ui/foundation 1.9.4 · material3 1.4.0 · activity-compose 1.10
 - راهنما با اسکریپت پایتون از الگوی کاربر (`Manual.html` آپلودشده) ساخته می‌شود: رنگ تأکید hsl(252,…)، کلید localStorage `sarresid-manual-v1`، متای `app-version`. در چت تازه اگر الگو دوباره آپلود نشد، `docs/Manual.html` همین پروژه را مستقیم ویرایش کن (فونت base64 داخلش است؛ هنگام خواندن، base64 را حذف کن).
 
 ## مشکل‌های شناخته‌شده
-- **v0.5.1 و v0.6.0 هنوز روی Actions/گوشی امتحان نشده** (v0.5.0 تأیید شد). ریسک v0.6.0: `Canvas`/`drawArc`/`drawRoundRect` و `Modifier.align` داخل `ReportCard` (ColumnScope). ریسک‌ها: `Result` در `AlertWorker` (اگر ابهام با kotlin.Result شد، `ListenableWorker.Result` بنویس)، `viewModelScope`، رفتار آلارم دقیق روی Android 14/15، و کشته‌شدن آلارم روی گوشی‌های MIUI/HyperOS/Huawei.
+- **v0.7.0 هنوز روی Actions/گوشی امتحان نشده** (تا v0.6.0 تأیید شده). ریسک‌ها: ColorScheme با `surfaceContainer*`، `SystemBarStyle`/`enableEdgeToEdge(statusBarStyle=...)`، `BiometricPrompt.Builder` (API 30)، `when(flow)` روی enum nullable در SettingsScreen، و `else Crossfade(...)` در AppRoot. ریسک v0.6.0: `Canvas`/`drawArc`/`drawRoundRect` و `Modifier.align` داخل `ReportCard` (ColumnScope). ریسک‌ها: `Result` در `AlertWorker` (اگر ابهام با kotlin.Result شد، `ListenableWorker.Result` بنویس)، `viewModelScope`، رفتار آلارم دقیق روی Android 14/15، و کشته‌شدن آلارم روی گوشی‌های MIUI/HyperOS/Huawei.
 - **v0.3.0 هنوز روی Actions امتحان نشده.** کد Compose/ViewModel در چت کامپایل نمی‌شود. بررسی‌گر ایمپورت دستی (اسکریپت داخل چت) چیزی کم ندید، ولی خطای کامپایل محتمل است؛ لاگ را بخواه.
 - ریسک‌های شناخته‌شده: `viewModelScope`/`ViewModel` از وابستگی انتقالی `activity-compose` می‌آیند (اگر `Unresolved reference viewModelScope` آمد، `androidx.lifecycle:lifecycle-viewmodel-ktx` اضافه شود)؛ `ExtendedFloatingActionButton(onClick){}` و `supportingText = if (...) {{...}} else null` اگر خطا دادند اصلاح شود.
 - **رفع‌شده در 0.2.2:** فایل تکراری `Palette.kt` در کنار `Palettes.kt` (Redeclaration). `check_version.py` حالا تعریف تکراری نوع را می‌گیرد. KSP/Room و منابع در بیلد قبلی بدون خطا اجرا شدند.

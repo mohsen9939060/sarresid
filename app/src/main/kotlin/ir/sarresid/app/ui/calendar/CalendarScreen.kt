@@ -37,13 +37,13 @@ import ir.sarresid.app.core.CalendarGrid
 import ir.sarresid.app.core.DayEntry
 import ir.sarresid.app.core.DueTiming
 import ir.sarresid.app.core.JalaliCalendar
-import ir.sarresid.app.core.MoneyFormat
 import ir.sarresid.app.core.MoneyUnit
 import ir.sarresid.app.core.PersianDigits
 import ir.sarresid.app.data.Direction
 import ir.sarresid.app.data.DueEntity
 import ir.sarresid.app.ui.components.ClickableCard
 import ir.sarresid.app.ui.theme.urgencyStyle
+import ir.sarresid.app.ui.components.amountText
 
 private val WEEKDAY_SHORT = listOf("ش", "ی", "د", "س", "چ", "پ", "ج")
 
@@ -184,8 +184,8 @@ fun CalendarScreen(
                 } else {
                     val parts = ArrayList<String>()
                     parts.add(PersianDigits.toPersian(selectedEntries.size.toString()) + " مورد")
-                    if (payable > 0L) parts.add("پرداختنی " + MoneyFormat.format(payable, unit))
-                    if (receivable > 0L) parts.add("دریافتنی " + MoneyFormat.format(receivable, unit))
+                    if (payable > 0L) parts.add("پرداختنی " + amountText(payable, unit))
+                    if (receivable > 0L) parts.add("دریافتنی " + amountText(receivable, unit))
                     Text(
                         text = parts.joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
@@ -319,7 +319,7 @@ private fun DayEntryCard(
             }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = MoneyFormat.format(due.amountRial, unit),
+                text = amountText(due.amountRial, unit),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = if (receive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface

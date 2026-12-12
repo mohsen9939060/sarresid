@@ -34,12 +34,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ir.sarresid.app.core.CalendarGrid
 import ir.sarresid.app.core.JalaliCalendar
-import ir.sarresid.app.core.MoneyFormat
 import ir.sarresid.app.core.MoneyUnit
 import ir.sarresid.app.core.PersianDigits
 import ir.sarresid.app.core.Reports
 import ir.sarresid.app.data.DueEntity
 import ir.sarresid.app.ui.theme.categoryColor
+import ir.sarresid.app.ui.components.amountText
+import ir.sarresid.app.ui.components.compactAmountText
 
 /** تب «گزارش»: بار مالی ماه به تفکیک دسته، پیش‌بینی ۶ ماه و بدهی باقی‌مانده‌ی اقساط. */
 @Composable
@@ -102,12 +103,12 @@ fun ReportScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SummaryCard(
                     label = "جمع ۶ ماه آینده",
-                    value = MoneyFormat.format(forecastTotal, unit),
+                    value = amountText(forecastTotal, unit),
                     modifier = Modifier.weight(1f)
                 )
                 SummaryCard(
                     label = "بدهی باقی‌مانده‌ی اقساط",
-                    value = MoneyFormat.format(debtTotal, unit),
+                    value = amountText(debtTotal, unit),
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -124,7 +125,7 @@ fun ReportScreen(
                         modifier = Modifier.padding(vertical = 16.dp)
                     )
                 } else {
-                    val summary = "نمودار حلقوی: جمع " + MoneyFormat.format(total, unit) + " در " +
+                    val summary = "نمودار حلقوی: جمع " + amountText(total, unit) + " در " +
                         PersianDigits.toPersian(slices.size.toString()) + " دسته"
                     DonutChart(
                         slices = slices.map { ChartSlice(it.amountRial.toFloat(), categoryColor(it.category)) },
@@ -136,7 +137,7 @@ fun ReportScreen(
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                text = MoneyFormat.compact(total, unit),
+                                text = compactAmountText(total, unit),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -154,7 +155,7 @@ fun ReportScreen(
                             color = categoryColor(slice.category),
                             label = slice.category.labelFa,
                             percent = Reports.percent(slice.amountRial, total),
-                            amount = MoneyFormat.format(slice.amountRial, unit)
+                            amount = amountText(slice.amountRial, unit)
                         )
                     }
                 }
@@ -172,7 +173,7 @@ fun ReportScreen(
                     )
                 } else {
                     val summary = "نمودار میله‌ای پیش‌بینی " + PersianDigits.toPersian(forecast.size.toString()) + " ماه، جمع " +
-                        MoneyFormat.format(forecastTotal, unit)
+                        amountText(forecastTotal, unit)
                     BarChart(
                         bars = forecast.mapIndexed { index, item -> ChartBar(item.amountRial.toFloat(), index == 0) },
                         barColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
@@ -190,7 +191,7 @@ fun ReportScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Text(
-                                    text = MoneyFormat.compact(item.amountRial, unit),
+                                    text = compactAmountText(item.amountRial, unit),
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface,
@@ -227,7 +228,7 @@ fun ReportScreen(
                     )
                 } else {
                     Text(
-                        text = MoneyFormat.format(debtTotal, unit),
+                        text = amountText(debtTotal, unit),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -251,7 +252,7 @@ fun ReportScreen(
                                     modifier = Modifier.weight(1f)
                                 )
                                 Text(
-                                    text = MoneyFormat.format(debt.remainingRial, unit),
+                                    text = amountText(debt.remainingRial, unit),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onSurface
@@ -264,7 +265,7 @@ fun ReportScreen(
                                 text = PersianDigits.toPersian(
                                     due.installmentPaid.toString() + " از " + due.installmentTotal + " قسط پرداخت شده · " +
                                         debt.remainingCount + " قسط مانده، هرکدام "
-                                ) + MoneyFormat.format(due.amountRial, unit),
+                                ) + amountText(due.amountRial, unit),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

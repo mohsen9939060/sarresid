@@ -1,7 +1,9 @@
 package ir.sarresid.app.data
 
 import android.content.Context
+import ir.sarresid.app.core.LockPolicy
 import ir.sarresid.app.core.MoneyUnit
+import ir.sarresid.app.core.ThemeSpecs
 
 /** تنظیمات ساده‌ی اپ و وضعیت هشدارها روی SharedPreferences (بدون وابستگی اضافه). */
 class SettingsStore(context: Context) {
@@ -18,6 +20,90 @@ class SettingsStore(context: Context) {
 
     fun setUnit(unit: MoneyUnit) {
         prefs.edit().putString(KEY_UNIT, unit.name).apply()
+    }
+
+    // ----- ظاهر و حریم خصوصی -----
+
+    /** «auto» یا شناسه‌ی یکی از تم‌ها. */
+    fun getThemeId(): String = prefs.getString(KEY_THEME, ThemeSpecs.AUTO) ?: ThemeSpecs.AUTO
+
+    fun setThemeId(id: String) {
+        prefs.edit().putString(KEY_THEME, id).apply()
+    }
+
+    fun getHideAmounts(): Boolean = prefs.getBoolean(KEY_HIDE_AMOUNTS, false)
+
+    fun setHideAmounts(hide: Boolean) {
+        prefs.edit().putBoolean(KEY_HIDE_AMOUNTS, hide).apply()
+    }
+
+    /** جلوگیری از اسکرین‌شات و نمایش محتوا در پیش‌نمایش برنامه‌های اخیر (FLAG_SECURE). */
+    fun getBlockScreenshots(): Boolean = prefs.getBoolean(KEY_BLOCK_SHOTS, false)
+
+    fun setBlockScreenshots(block: Boolean) {
+        prefs.edit().putBoolean(KEY_BLOCK_SHOTS, block).apply()
+    }
+
+    // ----- قفل برنامه -----
+
+    fun isLockEnabled(): Boolean = prefs.getBoolean(KEY_LOCK_ENABLED, false) && getPinHash().isNotEmpty()
+
+    fun getPinHash(): String = prefs.getString(KEY_PIN_HASH, "") ?: ""
+
+    fun getPinSalt(): String = prefs.getString(KEY_PIN_SALT, "") ?: ""
+
+    fun getPinLength(): Int = prefs.getInt(KEY_PIN_LENGTH, 0)
+
+    /** پین (فقط هش و نمک) را ذخیره و قفل را روشن می‌کند و شمارنده‌ی حدس‌های اشتباه را صفر می‌کند. */
+    fun savePin(hashHex: String, saltHex: String, length: Int) {
+        prefs.edit()
+            .putString(KEY_PIN_HASH, hashHex)
+            .putString(KEY_PIN_SALT, saltHex)
+            .putInt(KEY_PIN_LENGTH, length)
+            .putBoolean(KEY_LOCK_ENABLED, true)
+            .putInt(KEY_FAILED_COUNT, 0)
+            .putLong(KEY_LAST_FAIL, 0L)
+            .apply()
+    }
+
+    fun clearPin() {
+        prefs.edit()
+            .remove(KEY_PIN_HASH)
+            .remove(KEY_PIN_SALT)
+            .remove(KEY_PIN_LENGTH)
+            .putBoolean(KEY_LOCK_ENABLED, false)
+            .putBoolean(KEY_BIOMETRIC, false)
+            .putInt(KEY_FAILED_COUNT, 0)
+            .putLong(KEY_LAST_FAIL, 0L)
+            .apply()
+    }
+
+    fun isBiometricEnabled(): Boolean = prefs.getBoolean(KEY_BIOMETRIC, false)
+
+    fun setBiometricEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_BIOMETRIC, enabled).apply()
+    }
+
+    /** بعد از چند ثانیه دوری از برنامه قفل شود؛ ۰ یعنی فوری. */
+    fun getLockTimeoutSeconds(): Int = prefs.getInt(KEY_LOCK_TIMEOUT, LockPolicy.DEFAULT_TIMEOUT_SECONDS)
+
+    fun setLockTimeoutSeconds(seconds: Int) {
+        prefs.edit().putInt(KEY_LOCK_TIMEOUT, seconds).apply()
+    }
+
+    fun getFailedPinCount(): Int = prefs.getInt(KEY_FAILED_COUNT, 0)
+
+    fun getLastFailAtMillis(): Long = prefs.getLong(KEY_LAST_FAIL, 0L)
+
+    fun recordFailedPin(nowMillis: Long) {
+        prefs.edit()
+            .putInt(KEY_FAILED_COUNT, getFailedPinCount() + 1)
+            .putLong(KEY_LAST_FAIL, nowMillis)
+            .apply()
+    }
+
+    fun resetFailedPins() {
+        prefs.edit().putInt(KEY_FAILED_COUNT, 0).putLong(KEY_LAST_FAIL, 0L).apply()
     }
 
     // ----- ساعت پیش‌فرض هشدار -----
@@ -78,6 +164,17 @@ class SettingsStore(context: Context) {
     }
 
     private companion object {
+        const val KEY_THEME = "theme_id"
+        const val KEY_HIDE_AMOUNTS = "hide_amounts"
+        const val KEY_BLOCK_SHOTS = "block_screenshots"
+        const val KEY_LOCK_ENABLED = "lock_enabled"
+        const val KEY_PIN_HASH = "pin_hash"
+        const val KEY_PIN_SALT = "pin_salt"
+        const val KEY_PIN_LENGTH = "pin_length"
+        const val KEY_BIOMETRIC = "biometric_enabled"
+        const val KEY_LOCK_TIMEOUT = "lock_timeout_seconds"
+        const val KEY_FAILED_COUNT = "pin_failed_count"
+        const val KEY_LAST_FAIL = "pin_last_fail"
         const val KEY_UNIT = "money_unit"
         const val KEY_ALERT_HOUR = "alert_hour"
         const val KEY_ALERT_MINUTE = "alert_minute"

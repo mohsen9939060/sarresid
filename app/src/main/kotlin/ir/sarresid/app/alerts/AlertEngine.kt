@@ -47,7 +47,7 @@ class AlertEngine(
                 val unit = settings.getUnit()
                 for (alert in decision.deliver) {
                     val due = byId[alert.dueId] ?: continue
-                    val (title, body) = AlertText.build(due, alert.kind, today, unit)
+                    val (title, body) = AlertText.build(due, alert.kind, today, unit, settings.getHideAmounts())
                     NotificationHelper.post(
                         context,
                         notificationId(alert.dueId),
